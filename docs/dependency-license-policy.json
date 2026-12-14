@@ -14,7 +14,7 @@
       "rationale": "Jura is the brand typeface for the lowercase groovemap wordmark and headings, self-hosted from the pinned @fontsource/jura package. OFL-1.1 permits bundling and redistribution of the unmodified font with the copyright notice and license; it is a font license, not a code license, and is allowed only for this package and version.",
       "reviewBy": "2027-08-27",
       "role": "Self-hosted brand typeface (Jura 300/400/500, latin subset) shipped in the Pages artifact.",
-      "version": "5.3.0"
+      "version": "5.3.1"
     },
     {
       "license": "LGPL-3.0-or-later",

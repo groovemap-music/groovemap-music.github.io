@@ -1,6 +1,6 @@
 # Third-party notices
 
-## @fontsource/jura 5.3.0
+## @fontsource/jura 5.3.1
 
 The site self-hosts the Jura typeface (latin subset, weights 300, 400, and 500) from the
 pinned `@fontsource/jura` package. Jura is Copyright 2019 The Jura Project Authors and is
