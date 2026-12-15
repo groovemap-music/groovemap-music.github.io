@@ -197,9 +197,12 @@ h3 {
   backdrop-filter: blur(18px);
 }
 
+/* The header items wrap instead of overlapping when they do not fit on one row
+   (narrow screens, larger default text), and the brand never shrinks under the menu. */
 .nav {
   display: flex;
   min-height: 5.4rem;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1.25rem;
@@ -207,6 +210,7 @@ h3 {
 
 .brand-link {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 0.8rem;
   color: var(--text-high);
@@ -292,6 +296,7 @@ h3 {
   margin: 0;
   padding: 0;
   align-items: center;
+  flex-wrap: wrap;
   margin-left: auto;
   gap: clamp(1rem, 3vw, 2rem);
   list-style: none;
@@ -300,6 +305,7 @@ h3 {
 .nav ul a {
   position: relative;
   padding-block: 0.5rem;
+  white-space: nowrap;
   color: var(--text-dim);
   font-size: 0.92rem;
   font-weight: 700;
@@ -806,6 +812,28 @@ h3 {
     align-items: flex-start;
     flex-direction: column;
     justify-content: center;
+  }
+}
+
+/* Phones: the brand, menu and theme button need about 29rem on one row, so the brand and
+   theme button share the first row and the menu takes a full-width row of its own. */
+@media (max-width: 30rem) {
+  .nav {
+    row-gap: 0.15rem;
+    padding-block: 0.75rem 0.35rem;
+  }
+
+  .theme-toggle {
+    order: 1;
+    margin-left: auto;
+  }
+
+  .nav ul {
+    flex-basis: 100%;
+    order: 2;
+    margin-left: 0;
+    justify-content: space-between;
+    column-gap: 0.6rem;
   }
 }
 
