@@ -56,6 +56,13 @@ locked-dependency license policy, and repository/history secret scans. `just ins
 validates an existing build without rebuilding it. `just audit` is separate because it
 intentionally contacts an advisory service.
 
+The self-host page's sizing and architecture requirements are pinned by
+`tests/self-host-requirements.test.mjs` to the figures in the deployment repository's
+homelab guide, which `just deploy` enforces. To check those figures against the guide
+itself, set `GROOVEMAP_DEPLOYMENT_REPO` to a checkout of
+[`groovemap-music/deployment`](https://github.com/groovemap-music/deployment) and run
+`just test`; without it that comparison is skipped and the gate stays offline.
+
 The generated site is written to ignored `dist/`. Local preview is a static-file check;
 it does not emulate GitHub Pages configuration or DNS.
 
