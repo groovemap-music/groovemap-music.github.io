@@ -31,13 +31,15 @@ const repository = 'https://github.com/groovemap-music/deployment';
             v2.
           </li>
           <li>
-            <strong>An amd64 machine.</strong> The images are built for
-            <code>linux/amd64</code> only.
+            <strong>An amd64 or arm64 machine.</strong> The images are
+            multi-arch (<code>linux/amd64</code> and <code>linux/arm64</code>),
+            so either runs the whole stack natively.
           </li>
           <li>
-            <strong>Memory and disk.</strong> Plan on a machine in the 16 GB of
-            memory and 100 GB of free disk class, with more recommended. The
-            guide has the current numbers.
+            <strong>Memory and disk.</strong> At least 16 GB of memory for
+            Docker and 310 GB of free disk; the deploy command refuses to start
+            below either. Plan on 450 GB of disk with MusicBrainz, and 32 GB of
+            memory is recommended. The guide has the current numbers.
           </li>
           <li>
             <strong>Patience on the first load.</strong> Importing the datasets
