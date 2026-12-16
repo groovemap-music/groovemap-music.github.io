@@ -29,6 +29,25 @@ export function normalizeInternalReference(
   return url;
 }
 
+// The counterpart of normalizeInternalReference: an http(s) link that leaves
+// the site, which only a network check can verify.
+export function externalReference(
+  reference,
+  documentUrl = `${canonicalOrigin}/`,
+) {
+  if (!reference) return null;
+  let url;
+  try {
+    url = new URL(reference, documentUrl);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+  if (url.origin === canonicalOrigin) return null;
+  url.hash = '';
+  return url;
+}
+
 export function outputPathForUrl(outputRoot, url) {
   const pathname = decodeURIComponent(url.pathname);
   if (pathname.endsWith('/')) {
