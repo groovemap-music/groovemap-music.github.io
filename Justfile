@@ -38,6 +38,11 @@ build:
 validate-site:
     {{npm}} run validate:site
 
+# Open every built page in the installed headless Chrome at 320, 390 and
+# 1440 px; fails on sideways scroll or an overlapping header. Needs build.
+smoke:
+    {{npm}} run test:smoke
+
 automation-check:
     actionlint .github/workflows/*.yml
     {{npm}} exec -- node scripts/check-automation.mjs
@@ -55,9 +60,14 @@ audit:
     # Clear it only for the audit child; package installation keeps its policy.
     {{npm}} exec --yes --package=audit-ci@7.1.0 -- env -u npm_config_allow_scripts audit-ci --config audit-ci.json
 
+# Fetch every external link in the built site. Network access is intentional
+# and separate from check; the weekly Links workflow runs it. Needs build.
+link-check:
+    {{npm}} run links:check
+
 # The site has no installable package. Validate the artifact produced by the
 # preceding build/package capability without rebuilding it.
-install-check: validate-site
+install-check: validate-site smoke
 
 promote-brand:
     {{npm}} exec -- node scripts/promote-brand.mjs
