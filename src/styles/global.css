@@ -666,18 +666,43 @@ h3 {
   overflow-wrap: anywhere;
 }
 
-.callout {
+/* About: every public repository, linked, with one line on what it does. */
+.repositories {
   display: grid;
   margin-top: clamp(4rem, 8vw, 7rem);
-  padding-block: 2.5rem;
-  border-block: 1px solid var(--border);
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
-  gap: clamp(2rem, 8vw, 7rem);
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--border);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3rem clamp(2rem, 6vw, 5rem);
 }
 
-.callout p:last-child {
+.repositories-intro {
+  max-width: 62ch;
+  grid-column: 1 / -1;
+}
+
+.repositories-intro p:last-child {
+  margin-bottom: 0;
   color: var(--muted);
   font-size: 1.08rem;
+}
+
+.repository-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 1.1rem;
+  list-style: none;
+}
+
+.repository-list a {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.repository-list p {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
 }
 
 .not-found {
@@ -801,7 +826,7 @@ h3 {
   .card-grid,
   .split,
   .article-grid,
-  .callout,
+  .repositories,
   .not-found {
     grid-template-columns: 1fr;
   }
