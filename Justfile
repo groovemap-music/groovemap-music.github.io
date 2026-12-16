@@ -6,11 +6,12 @@ default:
 
 # Install exactly the dependencies in package-lock.json.
 setup:
+    just hygiene --fetch
     {{npm}} ci
 
 # Deterministic, credential-free pre-merge gate. Audit remains separate because
 # it intentionally contacts the npm advisory service.
-check: ci-check build license-check secret-scan install-check
+check: ci-check build license-check secret-scan install-check (hygiene "--base" "origin/main")
 
 # Source and application checks used by the shared CI workflow before its
 # dedicated coverage, policy, package, and built-artifact steps.
@@ -37,6 +38,36 @@ build:
 
 validate-site:
     {{npm}} run validate:site
+
+# CI's required publication-hygiene step, at the revision this repository pins reusable-ci.yml to.
+hygiene *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    set -- {{args}}
+    pin="$(cat .github/workflows/*.yml | sed -nE 's#^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]*groovemap-music/automation/\.github/workflows/reusable-ci\.yml@([^[:space:]]+).*#\2#p' | sort -u)"
+    if [[ ! "$pin" =~ ^[0-9a-f]{40}$ ]]; then
+      echo "ERROR .github/workflows/*.yml must pin reusable-ci.yml to exactly one full commit SHA" >&2
+      exit 2
+    fi
+    cache="$(git rev-parse --git-common-dir)/publication-hygiene"
+    script="$cache/$pin.py"
+    if [[ "${1:-}" == --fetch ]]; then
+      if [[ ! -s "$script" ]]; then
+        mkdir -p "$cache"
+        work="$(mktemp -d "$cache/fetch.XXXXXX")"
+        trap 'rm -rf "$work"' EXIT
+        git init --quiet --bare "$work/source"
+        git --git-dir="$work/source" fetch --quiet --depth=1 --no-tags https://github.com/groovemap-music/automation.git "$pin"
+        git --git-dir="$work/source" show "$pin:scripts/publication-hygiene.py" > "$work/script.py"
+        mv "$work/script.py" "$script"
+      fi
+      exit 0
+    fi
+    if [[ ! -s "$script" ]]; then
+      echo "ERROR publication hygiene for $pin is not fetched; run: just hygiene --fetch" >&2
+      exit 2
+    fi
+    exec python3 -I -B "$script" "$@"
 
 automation-check:
     actionlint .github/workflows/*.yml

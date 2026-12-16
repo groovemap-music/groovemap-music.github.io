@@ -5,8 +5,8 @@ import path from 'node:path';
 import { repositoryRoot as root } from './filesystem.mjs';
 
 const workflows = path.join(root, '.github', 'workflows');
-const automationRevision = 'dbf22ed83d486e9484fc8c6385c7c3e5995700e4';
-const reusableCaller = `uses: groovemap-music/automation/.github/workflows/reusable-ci.yml@${automationRevision}`;
+const automationRevision = '8e00573c94eac5e4f9a5cad6b989b51f6572fde5';
+const reusableCaller = `uses: groovemap-music/automation/.github/workflows/reusable-ci.yml@${automationRevision} # v0.1.0`;
 const requiredInputs = [
   'language: node',
   'setup-command: just setup',
