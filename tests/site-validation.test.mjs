@@ -127,7 +127,12 @@ test('builds once before license validation in the local check DAG', async () =>
 
   const installRecipe = /^install-check:\s+(.+)$/mu.exec(justfile);
   assert.ok(installRecipe, 'Justfile must define the install-check recipe');
-  assert.deepEqual(installRecipe[1].trim().split(/\s+/u), ['validate-site']);
+  // install-check is the CI step that runs after the build, so the browser
+  // smoke test rides on it and CI cannot skip it.
+  assert.deepEqual(installRecipe[1].trim().split(/\s+/u), [
+    'validate-site',
+    'smoke',
+  ]);
   assert.ok(!dependencies.includes('promote-brand'));
 });
 

@@ -52,9 +52,21 @@ just preview
 
 `just check` runs formatting, Astro-aware lint and type checks, unit and automation
 contract tests, one production build, generated HTML/accessibility/link/asset/metadata validation,
-locked-dependency license policy, and repository/history secret scans. `just install-check`
-validates an existing build without rebuilding it. `just audit` is separate because it
-intentionally contacts an advisory service.
+a browser smoke test, locked-dependency license policy, and repository/history secret scans.
+`just install-check` validates an existing build without rebuilding it. `just audit` is
+separate because it intentionally contacts an advisory service.
+
+The browser smoke test (`just smoke`, part of `just install-check`) opens every built page
+in headless Google Chrome at 320, 390 and 1440 px, in light and dark, and fails when a page
+scrolls sideways (`scrollWidth > clientWidth`) or header items overlap or leave the screen.
+It drives the Chrome installed on the machine through the pinned `playwright-core` package,
+which downloads no browsers; do not run `playwright install`. GitHub's Ubuntu runners include
+Chrome. Elsewhere, install Chrome or set `CHROME_PATH` to a Chrome or Chromium binary. A
+missing browser fails the check; it never skips.
+
+External links are checked by `just link-check` after a build. It contacts every linked
+site, so it is not part of `just check`; the [Links workflow](.github/workflows/links.yml)
+runs it every Monday and on demand, and fails on any link that does not answer 2xx.
 
 The self-host page's sizing and architecture requirements are pinned by
 `tests/self-host-requirements.test.mjs` to the figures in the deployment repository's
