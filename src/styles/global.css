@@ -339,7 +339,7 @@ h3 {
 .hero {
   display: grid;
   min-height: min(790px, calc(100svh - 5.4rem));
-  padding-block: clamp(4rem, 9vw, 8rem);
+  padding-block: clamp(3rem, 6vw, 6rem);
   align-items: center;
   grid-template-columns: minmax(0, 1.16fr) minmax(19rem, 0.84fr);
   gap: clamp(2rem, 6vw, 6rem);
@@ -348,6 +348,13 @@ h3 {
 .hero-copy {
   position: relative;
   z-index: 2;
+}
+
+/* The home headline runs two or three lines at every width, so the line that says what
+   GrooveMap is, the explanation and the buttons reach the first screen. */
+.hero h1 {
+  max-width: 18ch;
+  font-size: clamp(2.25rem, 1rem + 4vw, 4.5rem);
 }
 
 .eyebrow {
@@ -773,10 +780,15 @@ h3 {
     grid-template-columns: 1fr;
   }
 
+  /* One column: the copy comes first and the art follows it, small enough not to crowd
+     the first screen. */
+  .hero {
+    padding-block: 2rem 3.5rem;
+  }
+
   .hero-art {
-    width: min(25rem, 92vw);
+    width: min(16rem, 64vw);
     margin-inline: auto;
-    order: -1;
   }
 
   .signal-line {
