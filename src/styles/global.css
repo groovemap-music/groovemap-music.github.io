@@ -329,6 +329,13 @@ h3 {
   content: '';
 }
 
+/* The hero art's orbits are rotated boxes wider than the art, so they bleed past the hero
+   into the page margin. The full-width band clips them at the screen edge, not at the
+   hero, so wide screens keep the whole orbits and narrow ones cannot scroll sideways. */
+.hero-band {
+  overflow-x: clip;
+}
+
 .hero {
   display: grid;
   min-height: min(790px, calc(100svh - 5.4rem));
