@@ -3,11 +3,11 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 
+import { heroLayout } from './helpers/hero-layout.mjs';
 import {
   computedFor,
   readSiteStylesheet,
   repositoryRoot,
-  rootFontSizePx,
 } from './helpers/stylesheet.mjs';
 
 const rules = await readSiteStylesheet();
@@ -23,26 +23,7 @@ const viewportWidths = [
   1440, 1920,
 ];
 
-const rem = (value) => value * rootFontSizePx;
-const clamp = (min, preferred, max) => Math.min(Math.max(min, preferred), max);
-
-// The hero art box in viewport pixels, mirroring the layout rules that the
-// "layout model matches the stylesheet" test pins.
-function heroArtBox(viewportWidth) {
-  if (viewportWidth <= 780) {
-    // One column; the art is centred in the centred shell.
-    const width = Math.min(rem(25), 0.92 * viewportWidth);
-    return { left: (viewportWidth - width) / 2, width };
-  }
-  const shell = Math.min(1120, viewportWidth - rem(2.5));
-  const gap = clamp(rem(2), 0.06 * viewportWidth, rem(6));
-  const free = shell - gap;
-  // minmax(0, 1.16fr) minmax(19rem, 0.84fr): the art column takes its share
-  // of the free space, or 19rem when its share is smaller.
-  const width = Math.max(rem(19), (free * 0.84) / (1.16 + 0.84));
-  const shellLeft = (viewportWidth - shell) / 2;
-  return { left: shellLeft + shell - width, width, shellLeft, shell };
-}
+const heroArtBox = (viewportWidth) => heroLayout(viewportWidth).art;
 
 function insetPercentages(value) {
   const parts = value.split(' ').map((part) => {
@@ -131,17 +112,17 @@ test('layout model matches the stylesheet', () => {
   );
   assert.equal(
     computedFor(rules, '.hero-art', 780).get('width'),
-    'min(25rem, 92vw)',
+    'min(16rem, 64vw)',
   );
   assert.equal(computedFor(rules, '.hero-art', 781).get('width'), undefined);
 });
 
 test('the model reproduces the orbit boxes Chrome measured', () => {
-  // Headless Chrome, 2026-12-15: div.orbit-two spans x -30 to 420 in a 390px
-  // viewport and reaches 864 at 844x390, 1053 at 1024x768 and 1206 at 1180.
+  // Headless Chrome 159, 2026-12-16: div.orbit-two spans x 38 to 352 in a
+  // 390px viewport and reaches 864 at 844x390, 1053 at 1024x768 and 1206 at 1180.
   const at390 = orbitExtent('orbit-two', 390);
-  assert.ok(Math.abs(at390.left + 30) < 1, `left edge ${at390.left}`);
-  assert.ok(Math.abs(at390.right - 420) < 1, `right edge ${at390.right}`);
+  assert.ok(Math.abs(at390.left - 38) < 1, `left edge ${at390.left}`);
+  assert.ok(Math.abs(at390.right - 352) < 1, `right edge ${at390.right}`);
   for (const [width, right] of [
     [844, 864],
     [1024, 1053],
