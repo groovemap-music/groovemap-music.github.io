@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   validation:
-    uses: groovemap-music/automation/.github/workflows/reusable-ci.yml@dbf22ed83d486e9484fc8c6385c7c3e5995700e4
+    uses: groovemap-music/automation/.github/workflows/reusable-ci.yml@8e00573c94eac5e4f9a5cad6b989b51f6572fde5
     with:
       runner: ubuntu-24.04
       language: node
@@ -53,7 +53,7 @@ jobs:
       - name: '🏗️ Build static site'
         run: npm run build
       - name: '📤 Upload Pages artifact'
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
           # The action drops dot-directories by default; /.well-known/security.txt needs it.
