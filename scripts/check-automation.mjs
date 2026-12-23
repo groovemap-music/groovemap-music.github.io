@@ -2,11 +2,10 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
+import { reusableCallerPattern } from './automation-pin.mjs';
 import { repositoryRoot as root } from './filesystem.mjs';
 
 const workflows = path.join(root, '.github', 'workflows');
-const automationRevision = 'dbf22ed83d486e9484fc8c6385c7c3e5995700e4';
-const reusableCaller = `uses: groovemap-music/automation/.github/workflows/reusable-ci.yml@${automationRevision}`;
 const requiredInputs = [
   'language: node',
   'setup-command: just setup',
@@ -38,8 +37,9 @@ for (const [name, workflow] of [
   ['CI', ci],
   ['Pages', pages],
 ]) {
-  assert.ok(
-    workflow.includes(reusableCaller),
+  assert.match(
+    workflow,
+    reusableCallerPattern,
     `${name} must pin shared validation`,
   );
   for (const input of requiredInputs) {
