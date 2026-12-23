@@ -4,17 +4,12 @@ The site uses GitHub Actions to deploy the static Astro build from `main`:
 
 - deployment workflow: [`.github/workflows/pages.yml`](../.github/workflows/pages.yml);
 - custom domain: `groovemap.music`;
-- Pages configuration owner: the private `groovemap-music/infra` repository
-  (`tofu/pages.tf`: workflow build, `groovemap.music` custom domain, HTTPS enforced);
-- DNS configuration owner: the private `SimplicityGuy/cloud` repository
-  (`infra/opentofu/cloudflare/cloudflare_dns_external.tf`); and
+- Pages and DNS configuration: managed in private infrastructure repos (workflow build from
+  `main`, `groovemap.music` custom domain, HTTPS enforced, and the matching DNS records); and
 - canonical output: static files under `dist/`.
 
-Both owner repositories are private, so you may not be able to open them. The site is live
-today. In the `cloud` repository, the GitHub Pages verification TXT record is created only
-when `cloudflare_zone_groovemap` and `groovemap_github_pages_verification_token` are set. The
-apex A/AAAA and `www` CNAME records are created only when `groovemap_pages_dns_approved` is
-`true` (default `false`; it requires the zone to be set).
+The site is live today. The apex A/AAAA and `www` CNAME records are created only after the
+DNS plan for them is explicitly approved.
 
 Do not edit Pages or DNS settings in provider dashboards. Review the corresponding
 OpenTofu plan before each apply.
@@ -26,10 +21,10 @@ domain or rebuilding the setup from scratch.
 
 1. Revalidate the tree for secrets, licensing, attribution, accessibility, metadata,
    canonical URLs, and intended public exposure.
-2. Update the GitHub Pages configuration in `groovemap-music/infra` before changing DNS.
+2. Update the GitHub Pages configuration before changing DNS.
 3. Inventory the live apex and `www` DNS records, TTLs, provider, and rollback values.
-4. Review and approve the complete DNS plan before applying it. Setting
-   `groovemap_pages_dns_approved = true` is the approval step for the apex and `www` records.
+4. Review and approve the complete DNS plan before applying it. That approval is what allows
+   the apex and `www` records to be created.
 5. After DNS propagates, verify the Pages URL, apex and `www` behavior, certificate
    issuance, asset paths, internal links, responsive layout, and the 404 page.
 6. Enable HTTPS enforcement only after certificate health is confirmed.

@@ -3,7 +3,7 @@
 `package.json` pins transitive packages with npm `overrides`. Each entry needs a reason and a
 removal condition here.
 
-## `css-select` 7.0.0 (added for gm-site-edh)
+## `css-select` 7.0.0
 
 - **Why:** `astro > svgo@4.1.0 > css-select@6 > domutils@3.2.2`. domutils <= 4.0.2 has two
   high advisories (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr), fixed in 4.1.0, and CI's

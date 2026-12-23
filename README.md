@@ -90,16 +90,8 @@ environment, deployment concurrency, and job-scoped minimum permissions (`conten
 read` for validation/build; `pages: write` and `id-token: write` for deployment).
 
 `public/CNAME` documents the custom domain and follows Astro's deployment guidance. Pages
-settings are managed from the private `groovemap-music/infra` repository (`tofu/pages.tf`);
-the Cloudflare DNS records are managed from the private `SimplicityGuy/cloud` repository
-(`infra/opentofu/cloudflare/cloudflare_dns_external.tf`). Both repositories are private, so
-you may not be able to open them. A CNAME file alone does not mutate either system.
-
-The site is live at <https://groovemap.music>. In that repository, the GitHub Pages
-domain-verification record is created only when `cloudflare_zone_groovemap` and
-`groovemap_github_pages_verification_token` are set. The apex A/AAAA and `www` CNAME
-records are created only when `groovemap_pages_dns_approved` is `true` (default `false`;
-it requires the zone to be set).
+and DNS are managed in private infrastructure repos; changing `public/CNAME` alone changes
+neither. The site is live at <https://groovemap.music>.
 
 ## Versioning, release, and license
 

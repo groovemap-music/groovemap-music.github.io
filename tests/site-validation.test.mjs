@@ -155,7 +155,7 @@ test('keeps public copy current and out of internal transition language', async 
     assert.doesNotMatch(publicCopy, new RegExp(stalePhrase, 'iu'));
   }
   assert.match(publicCopy, /public repositories/iu);
-  assert.match(publicCopy, /https:\/\/github\.com\/groovemap-music/u);
+  assert.match(publicCopy, /https:\/\/github\.com\/groovemap-music\b/u);
 });
 
 test('documents current Pages, DNS, and brand ownership', async () => {
@@ -172,8 +172,16 @@ test('documents current Pages, DNS, and brand ownership', async () => {
   assert.match(readme, /github\.com\/groovemap-music\/design/u);
   assert.match(readme, /github\.com\/groovemap-music\/automation/u);
   assert.match(runbook, /groovemap-music\/groovemap-music\.github\.io/u);
-  assert.match(runbook, /groovemap-music\/infra/u);
-  assert.match(runbook, /SimplicityGuy\/cloud/u);
+  // Pages and DNS ownership is stated once, without mapping the private
+  // repositories; tests/public-text.test.mjs keeps their internals out.
+  assert.match(
+    readme,
+    /Pages\s+and\s+DNS\s+are\s+managed\s+in\s+private\s+infrastructure\s+repos/u,
+  );
+  assert.match(
+    runbook,
+    /Pages and DNS configuration: managed in private infrastructure repos/u,
+  );
   assert.match(runbook, /dig \+short groovemap\.music A/u);
   assert.match(runbook, /https:\/\/www\.groovemap\.music\//u);
   assert.equal(provenance.canonicalRepository, designRepository);
@@ -339,7 +347,7 @@ test('rejects provenance that unpins the design repository or commit', async (t)
   t.after(() => rm(fixture.repositoryRoot, { force: true, recursive: true }));
 
   const errors = await brandProvenanceErrors({
-    designRepository: 'https://github.com/groovemap-music/other',
+    designRepository: 'https://github.com/example/design',
     designRevision: '0000000000000000000000000000000000000000',
     outputRoot: fixture.outputRoot,
     promotedAssets: [],
@@ -347,7 +355,7 @@ test('rejects provenance that unpins the design repository or commit', async (t)
   });
 
   assert.deepEqual(errors, [
-    'brand provenance must name the public design repository https://github.com/groovemap-music/other',
+    'brand provenance must name the public design repository https://github.com/example/design',
     'brand provenance must name the pinned full design commit 0000000000000000000000000000000000000000',
     'brand provenance asset contract does not match the reviewed design outputs',
   ]);
