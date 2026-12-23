@@ -26,6 +26,7 @@
   },
   "name": "@groovemap-music/organization-site",
   "overrides": {
+    "css-select": "7.0.0",
     "css-what": "8.1.0"
   },
   "packageManager": "npm@12.0.2",
