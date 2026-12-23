@@ -57,5 +57,11 @@ test('parses distinct pins from workflow text', () => {
     parsePins([line, line.replace(sha, other.replace(/2/gu, 'a'))]).length,
     2,
   );
-  assert.deepEqual(parsePins([line.replace('# v0.1.0', '')]), []);
+  for (const bad of [
+    line.replace(' # v0.1.0', ''),
+    line.replace('# v0.1.0', '# 0.1.0'),
+    line.replace(sha, 'main'),
+  ]) {
+    assert.throws(() => parsePins([bad]), /malformed/u);
+  }
 });

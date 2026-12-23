@@ -8,15 +8,23 @@ import { fileURLToPath } from 'node:url';
 export const automationRepo =
   'https://github.com/groovemap-music/automation.git';
 
-const pinLine =
-  /^\s*(?:-\s+)?uses:\s*groovemap-music\/automation\/\.github\/workflows\/reusable-ci\.yml@([0-9a-f]{40}) # (v\d+\.\d+\.\d+)\s*$/gmu;
+const anyRef =
+  /^[ \t]*(?:-[ \t]+)?uses:[ \t]*groovemap-music\/automation\/\.github\/workflows\/reusable-ci\.yml@(\S*)(.*)$/gmu;
+const strictRef = /^([0-9a-f]{40}) # (v\d+\.\d+\.\d+)[ \t]*$/u;
 
-/** Every distinct { sha, version } pin found in the given workflow texts. */
+/**
+ * Every distinct { sha, version } pin in the given workflow texts. Any
+ * reusable-ci.yml reference that is not exactly 'SHA # vX.Y.Z' is an error, so
+ * a malformed pin can never be skipped while another one is verified.
+ */
 export function parsePins(texts) {
   const seen = new Map();
   for (const text of texts) {
-    for (const [, sha, version] of text.matchAll(pinLine)) {
-      seen.set(`${sha} ${version}`, { sha, version });
+    for (const [, ref, rest] of text.matchAll(anyRef)) {
+      const m = strictRef.exec(`${ref}${rest}`);
+      if (m === null)
+        throw new Error(`malformed reusable-ci.yml pin: '${ref}${rest}'`);
+      seen.set(`${m[1]} ${m[2]}`, { sha: m[1], version: m[2] });
     }
   }
   return [...seen.values()];
@@ -71,7 +79,13 @@ function main() {
   const texts = readdirSync(dir)
     .filter((name) => name.endsWith('.yml'))
     .map((name) => readFileSync(`${dir}/${name}`, 'utf8'));
-  const pins = parsePins(texts);
+  let pins;
+  try {
+    pins = parsePins(texts);
+  } catch (error) {
+    console.error(`ERROR ${error.message}`);
+    process.exit(2);
+  }
   if (pins.length !== 1) {
     console.error(
       `ERROR ${dir}/*.yml must pin reusable-ci.yml to exactly one 'SHA # vX.Y.Z', found ${pins.length}`,
@@ -79,6 +93,14 @@ function main() {
     process.exit(2);
   }
   const [{ sha, version }] = pins;
+  // The Justfile fetches the SHA it extracted itself; it must be the one verified here.
+  const expected = process.argv[2];
+  if (expected !== sha) {
+    console.error(
+      `ERROR pin to fetch (${expected ?? 'none'}) is not the pin verified (${sha})`,
+    );
+    process.exit(2);
+  }
   const result = verifyTag(lsRemoteTags(version), version, sha);
   if (!result.ok) {
     console.error(
