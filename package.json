@@ -4,18 +4,18 @@
     "fsevents@2.3.3": false
   },
   "dependencies": {
-    "@astrojs/sitemap": "3.7.7",
+    "@astrojs/sitemap": "3.7.8",
     "@fontsource/jura": "5.3.1",
-    "astro": "7.5.0"
+    "astro": "7.5.2"
   },
   "description": "The static GrooveMap organization website",
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@typescript-eslint/parser": "8.75.0",
-    "eslint": "10.16.0",
+    "@typescript-eslint/parser": "8.76.0",
+    "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
-    "html-validate": "11.28.0",
-    "prettier": "3.10.2",
+    "html-validate": "11.29.0",
+    "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "sharp": "0.35.6",
     "typescript": "6.0.3"
@@ -26,6 +26,7 @@
   },
   "name": "@groovemap-music/organization-site",
   "overrides": {
+    "css-select": "7.0.0",
     "css-what": "8.1.0"
   },
   "packageManager": "npm@12.0.2",
