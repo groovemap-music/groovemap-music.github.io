@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { status } from '../../content/status.mjs';
 ---
 
 <BaseLayout
@@ -12,8 +13,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <p class="eyebrow">About GrooveMap</p>
       <h1>Music discovery starts between the rows.</h1>
       <p class="lede">
-        Catalogs tell us what exists. GrooveMap is being built to reveal how
-        those releases, people, labels, and creative histories connect.
+        Catalogs tell us what exists. GrooveMap shows how those releases,
+        people, labels, and creative histories connect.
+      </p>
+      <p class="status-line" data-status>
+        <strong>Today:</strong> {status.works} {status.notYet}
       </p>
     </header>
 

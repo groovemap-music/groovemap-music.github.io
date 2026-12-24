@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { status } from '../content/status.mjs';
 
 const pillars = [
   {
@@ -41,12 +42,15 @@ const pillars = [
             See how it works
           </a>
           <a class="button secondary" href="https://github.com/groovemap-music">
-            Follow the build on GitHub
+            Browse the code on GitHub
           </a>
           <a class="button secondary" href="/self-host/">
             Run it in your homelab
           </a>
         </div>
+        <p class="status-line" data-status>
+          <strong>Today:</strong> {status.works} {status.notYet}
+        </p>
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="orbit orbit-one"></div>
@@ -140,8 +144,8 @@ const pillars = [
   </section>
 
   <section class="cta shell" aria-labelledby="cta-heading">
-    <p class="eyebrow">Explore the public work</p>
-    <h2 id="cta-heading">Follow GrooveMap as it grows.</h2>
+    <p class="eyebrow">The public work</p>
+    <h2 id="cta-heading">Read the code or run it yourself.</h2>
     <p>
       Browse the explorer, data pipelines, shared contracts, design system, and
       operating tools in the GrooveMap organization.

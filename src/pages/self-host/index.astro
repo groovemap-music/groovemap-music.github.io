@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { status } from '../../content/status.mjs';
 
 const guide =
   'https://github.com/groovemap-music/deployment/blob/main/docs/homelab.md';
@@ -19,6 +20,9 @@ const repository = 'https://github.com/groovemap-music/deployment';
         GrooveMap is a self-hosted music knowledge graph built from the Discogs
         and MusicBrainz datasets. If you have a Docker host with room to spare,
         you can run your own copy.
+      </p>
+      <p class="status-line" data-status>
+        <strong>Today:</strong> {status.works} {status.notYet}
       </p>
     </header>
 
