@@ -86,29 +86,34 @@ function main() {
     console.error(`ERROR ${error.message}`);
     process.exit(2);
   }
-  if (pins.length !== 1) {
+  if (pins.length === 0) {
     console.error(
-      `ERROR ${dir}/*.yml must pin reusable-ci.yml to exactly one 'SHA # vX.Y.Z', found ${pins.length}`,
+      `ERROR no groovemap-music/automation pin found in ${dir}/*.yml`,
     );
     process.exit(2);
   }
-  const [{ sha, version }] = pins;
-  // The Justfile fetches the SHA it extracted itself; it must be the one verified here.
+  // The Justfile fetches the SHA it extracted itself; with an argument, that
+  // must be the only pin verified here.
   const expected = process.argv[2];
-  if (expected !== sha) {
+  if (expected !== undefined && pins.some((pin) => pin.sha !== expected)) {
     console.error(
-      `ERROR pin to fetch (${expected ?? 'none'}) is not the pin verified (${sha})`,
+      `ERROR pin to fetch (${expected}) is not the only pin in ${dir}/*.yml`,
     );
     process.exit(2);
   }
-  const result = verifyTag(lsRemoteTags(version), version, sha);
-  if (!result.ok) {
-    console.error(
-      `ERROR ${result.message}; refusing to fetch or run automation code`,
-    );
+  let failed = false;
+  for (const { sha, version } of pins) {
+    const result = verifyTag(lsRemoteTags(version), version, sha);
+    if (result.ok) console.log(result.message);
+    else {
+      console.error(`ERROR ${result.message}`);
+      failed = true;
+    }
+  }
+  if (failed) {
+    console.error('refusing to fetch or run automation code');
     process.exit(2);
   }
-  console.log(result.message);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main();
