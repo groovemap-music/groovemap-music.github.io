@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 export const automationRepo =
   'https://github.com/groovemap-music/automation.git';
 
+const plainUses =
+  /^[ \t]*(?:-[ \t]+)?uses:[ \t]+[A-Za-z0-9_.\/-]+@[0-9a-f]{40}(?:[ \t]+#[^\n]*)?\r?$/u;
 const strictLine =
   /^[ \t]*(?:-[ \t]+)?uses:[ \t]*groovemap-music\/automation\/\.github\/workflows\/reusable-ci\.yml@([0-9a-f]{40}) # (v\d+\.\d+\.\d+)[ \t]*\r?$/u;
 
@@ -22,6 +24,12 @@ export function parsePins(texts) {
     // Fail closed: every line naming the automation repo, in any case or
     // syntax, must be a strict pin line.
     for (const line of text.split('\n')) {
+      // Fail closed on any `uses` line outside the plain scalar form, so
+      // quoting, escapes, anchors, flow mappings and block scalars cannot
+      // hide a reference from the match below.
+      if (/\buses\b/iu.test(line) && !plainUses.test(line)) {
+        throw new Error(`unsupported 'uses' syntax: '${line.trim()}'`);
+      }
       if (!/groovemap-music\/automation/iu.test(line)) continue;
       const m = line.match(strictLine);
       if (m === null) {

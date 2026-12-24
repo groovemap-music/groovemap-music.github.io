@@ -59,12 +59,18 @@ test('parses distinct pins from workflow text', () => {
   );
   for (const bad of [
     line.replace('groovemap-music', 'GrooveMap-Music'),
+    `    "uses": groovemap-music/automation/x@${sha} # v0.1.0`,
+    '    uses: "groo\\x76emap-music/automation/.github/workflows/reusable-ci.yml@' +
+      sha +
+      '"',
+    '    uses: >',
+    '    { uses: x/y@' + sha + ' }',
     `    uses: "groovemap-music/automation/.github/workflows/reusable-ci.yml@${sha}" # v0.1.0`,
     `# groovemap-music/automation is pinned elsewhere`,
     line.replace(' # v0.1.0', ''),
     line.replace('# v0.1.0', '# 0.1.0'),
     line.replace(sha, 'main'),
   ]) {
-    assert.throws(() => parsePins([bad]), /malformed/u);
+    assert.throws(() => parsePins([bad]), /malformed|unsupported/u);
   }
 });
