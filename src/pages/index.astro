@@ -74,14 +74,20 @@ const pillars = [
     </section>
   </div>
 
-  <section class="signal" aria-label="GrooveMap data sources">
-    <div class="shell signal-line">
-      <span>Discogs</span>
-      <span aria-hidden="true">↗</span>
-      <span>MusicBrainz</span>
-      <span aria-hidden="true">↗</span>
+  <section class="signal" aria-label="How GrooveMap data flows">
+    <p class="visually-hidden">
+      Discogs and MusicBrainz data feed the knowledge graph, which powers
+      discovery.
+    </p>
+    <div class="shell signal-line" aria-hidden="true">
+      <span class="signal-sources">
+        <span>Discogs</span>
+        <span class="signal-plus">+</span>
+        <span>MusicBrainz</span>
+      </span>
+      <span class="signal-arrow">→</span>
       <span>Knowledge graph</span>
-      <span aria-hidden="true">↗</span>
+      <span class="signal-arrow">→</span>
       <span>Discovery</span>
     </div>
   </section>
