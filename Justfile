@@ -87,11 +87,17 @@ secret-scan:
     gitleaks git --redact --no-banner
     gitleaks dir . --redact --no-banner
 
-# Network access is intentional and separate from check.
+# Network access is intentional and separate from check. audit-ci runs from
+# package-lock.json (devDependencies), never fetched ad hoc.
 audit:
-    # npm exec exports allowScripts as a CLI-only setting that npm audit rejects.
-    # Clear it only for the audit child; package installation keeps its policy.
-    {{npm}} exec --yes --package=audit-ci@7.1.0 -- env -u npm_config_allow_scripts audit-ci --config audit-ci.json
+    #!/usr/bin/env bash
+    set -euo pipefail
+    report="$(mktemp)"
+    trap 'rm -f "$report"' EXIT
+    # npm audit exits non-zero when it finds advisories; audit-ci below decides pass/fail.
+    {{npm}} audit --json > "$report" || true
+    {{npm}} exec -- node scripts/check-audit-allowlist.mjs "$report"
+    {{npm}} exec -- node scripts/run-audit-ci.mjs
 
 # Fetch every external link in the built site. Network access is intentional
 # and separate from check; the weekly Links workflow runs it. Needs build.

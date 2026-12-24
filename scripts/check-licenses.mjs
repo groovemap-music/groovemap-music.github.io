@@ -59,8 +59,15 @@ for (const lockPath of Object.keys(lock.packages)) {
     const manifestPath = path.join(repositoryRoot, lockPath, 'package.json');
     const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
     inspectedPackages += 1;
-    const license =
-      typeof manifest.license === 'string' ? manifest.license : null;
+    // Legacy manifests (pause-stream) list alternatives as an array, meaning
+    // "any of these": pick the first alternative the policy allows.
+    const license = Array.isArray(manifest.license)
+      ? (manifest.license.find(
+          (entry) => typeof entry === 'string' && isGenerallyAllowed(entry),
+        ) ?? null)
+      : typeof manifest.license === 'string'
+        ? manifest.license
+        : null;
     if (
       !license ||
       (!isGenerallyAllowed(license) && !hasNarrowException(manifest, license))
