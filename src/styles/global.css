@@ -23,42 +23,65 @@
   --shell: min(1120px, calc(100vw - 2.5rem));
 
   /* Warm UI scale, shared with the Graph Explorer. Brand tokens supply the accents. */
-  --bg-void: light-dark(#eeeae3, #0a0908);
-  --bg-deep: light-dark(#f7f4ee, #0e0d0b);
-  --card: light-dark(#fbf9f5, #12110e);
-  --inner: light-dark(#f3efe8, #141310);
-  --border: light-dark(#ddd5c7, #2e2a24);
-  --hover: light-dark(#ebe5db, #24211c);
-  --text-high: light-dark(#1a1714, #f2ede4);
-  --text-mid: light-dark(#4a4339, #cfc6b8);
-  --text-dim: light-dark(#5d564b, #a89f91);
-  --accent: light-dark(var(--groovemap-oxblood), var(--groovemap-brass));
-  --accent-alt: light-dark(var(--groovemap-brass), var(--groovemap-oxblood));
-  --on-accent: light-dark(#ffffff, var(--groovemap-void));
-  --shadow: light-dark(#1a1714, #000000);
+  /* Plain dark values first: a browser without light-dark() keeps them, because a
+     custom property holding an unsupported light-dark() would resolve to nothing. */
+  --bg-void: #0a0908;
+  --bg-deep: #0e0d0b;
+  --card: #12110e;
+  --inner: #141310;
+  --border: #2e2a24;
+  --hover: #24211c;
+  --text-high: #f2ede4;
+  --text-mid: #cfc6b8;
+  --text-dim: #a89f91;
+  --accent: var(--groovemap-brass);
+  --accent-alt: var(--groovemap-oxblood);
+  --on-accent: var(--groovemap-void);
+  --shadow: #000000;
   --muted: var(--text-dim);
   --panel: color-mix(in srgb, var(--inner) 78%, transparent);
-
-  /* Tints are theme-specific because the same wash reads far stronger on cream. */
   --wash-accent-soft: color-mix(in srgb, var(--accent) 7%, transparent);
-  --wash-accent: light-dark(
-    color-mix(in srgb, var(--accent) 14%, transparent),
-    color-mix(in srgb, var(--accent) 24%, transparent)
-  );
-  --wash-alt-soft: light-dark(
-    color-mix(in srgb, var(--accent-alt) 12%, transparent),
-    color-mix(in srgb, var(--accent-alt) 22%, transparent)
-  );
-  --wash-alt: light-dark(
-    color-mix(in srgb, var(--accent-alt) 22%, transparent),
-    color-mix(in srgb, var(--accent-alt) 62%, transparent)
-  );
-  --wash-alt-hero: light-dark(
-    color-mix(in srgb, var(--accent-alt) 18%, transparent),
-    color-mix(in srgb, var(--accent-alt) 35%, transparent)
-  );
+  --wash-accent: color-mix(in srgb, var(--accent) 24%, transparent);
+  --wash-alt-soft: color-mix(in srgb, var(--accent-alt) 22%, transparent);
+  --wash-alt: color-mix(in srgb, var(--accent-alt) 62%, transparent);
+  --wash-alt-hero: color-mix(in srgb, var(--accent-alt) 35%, transparent);
   --line-faint: color-mix(in srgb, var(--border) 12%, transparent);
   --line-soft: color-mix(in srgb, var(--border) 72%, transparent);
+}
+
+/* Where light-dark() is supported, follow color-scheme: light or dark. */
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --bg-void: light-dark(#eeeae3, #0a0908);
+    --bg-deep: light-dark(#f7f4ee, #0e0d0b);
+    --card: light-dark(#fbf9f5, #12110e);
+    --inner: light-dark(#f3efe8, #141310);
+    --border: light-dark(#ddd5c7, #2e2a24);
+    --hover: light-dark(#ebe5db, #24211c);
+    --text-high: light-dark(#1a1714, #f2ede4);
+    --text-mid: light-dark(#4a4339, #cfc6b8);
+    --text-dim: light-dark(#5d564b, #a89f91);
+    --accent: light-dark(var(--groovemap-oxblood), var(--groovemap-brass));
+    --accent-alt: light-dark(var(--groovemap-brass), var(--groovemap-oxblood));
+    --on-accent: light-dark(#ffffff, var(--groovemap-void));
+    --shadow: light-dark(#1a1714, #000000);
+    --wash-accent: light-dark(
+      color-mix(in srgb, var(--accent) 14%, transparent),
+      color-mix(in srgb, var(--accent) 24%, transparent)
+    );
+    --wash-alt-soft: light-dark(
+      color-mix(in srgb, var(--accent-alt) 12%, transparent),
+      color-mix(in srgb, var(--accent-alt) 22%, transparent)
+    );
+    --wash-alt: light-dark(
+      color-mix(in srgb, var(--accent-alt) 22%, transparent),
+      color-mix(in srgb, var(--accent-alt) 62%, transparent)
+    );
+    --wash-alt-hero: light-dark(
+      color-mix(in srgb, var(--accent-alt) 18%, transparent),
+      color-mix(in srgb, var(--accent-alt) 35%, transparent)
+    );
+  }
 }
 
 :root[data-theme='dark'] {
