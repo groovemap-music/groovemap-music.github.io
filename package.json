@@ -12,6 +12,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@typescript-eslint/parser": "8.76.0",
+    "audit-ci": "7.1.0",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
     "html-validate": "11.29.0",
