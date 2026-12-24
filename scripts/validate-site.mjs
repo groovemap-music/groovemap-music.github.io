@@ -68,7 +68,9 @@ async function validateHtmlFile(htmlPath, htmlValidate, report) {
   const requiredMetadata = [
     /<title>[^<]+<\/title>/u,
     /<meta name="description" content="[^"]+">/u,
-    /<link rel="canonical" href="https:\/\/groovemap\.music\/[^"]*">/u,
+    ...(relativePath === '404.html'
+      ? [/<meta name="robots" content="noindex">/u]
+      : [/<link rel="canonical" href="https:\/\/groovemap\.music\/[^"]*">/u]),
     /<meta property="og:title" content="[^"]+">/u,
     /<meta property="og:description" content="[^"]+">/u,
     /<meta property="og:image" content="https:\/\/groovemap\.music\/brand\/og-image\.png">/u,
@@ -79,6 +81,9 @@ async function validateHtmlFile(htmlPath, htmlValidate, report) {
     /<meta name="theme-color" content="#0e0d0b" media="\(prefers-color-scheme: dark\)">/u,
     /<meta name="theme-color" content="#eeeae3" media="\(prefers-color-scheme: light\)">/u,
   ];
+  if (relativePath === '404.html' && /rel="canonical"/u.test(html)) {
+    report('404.html must not carry a canonical link');
+  }
   for (const requirement of requiredMetadata) {
     if (!requirement.test(html)) {
       report(
