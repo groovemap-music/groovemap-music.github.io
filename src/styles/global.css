@@ -262,7 +262,14 @@ h3 {
   letter-spacing: 0.04em;
 }
 
-/* The mark is a full-bleed tile, so it is never clipped with a radius in the header. */
+/* The pinned brand SVGs are a full-bleed square tile with the round record inside
+   (disc radius 37.3% of the tile, centred). The tile colour differs from the header
+   in light theme, so clip the img to the record's circle: no square, no halo. A
+   transparent light mark would let design drop this clip. */
+.mark {
+  clip-path: circle(37.4% at 50% 50%);
+}
+
 .mark-light,
 :root[data-theme='light'] .mark-dark {
   display: none;
