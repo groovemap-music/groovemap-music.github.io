@@ -14,11 +14,18 @@ You need [mise](https://mise.jdx.dev) to install the pinned Node, npm, and `just
 versions (`.mise.toml`).
 
 ```sh
+mise trust   # once per clone: mise refuses to read an untrusted .mise.toml
 mise install
 just setup   # npm ci: install exactly what package-lock.json lists
 just dev     # start the local dev server; open the URL it prints
 just check   # run every check before you open a pull request
 ```
+
+`mise trust` is a separate step because mise will not run the tools a config file names
+until you have said you trust that file. Without mise, `npm ci && npm run dev` also works
+when the Node on your `PATH` is exactly the version pinned in `.mise.toml`; the `just`
+recipes fall back to it and stop with a message if the version differs. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the rest of the setup.
 
 The package lock is authoritative. `just setup` uses `npm ci`; do not replace it with an
 unlocked install in CI.
