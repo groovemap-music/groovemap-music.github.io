@@ -81,7 +81,8 @@ it does not emulate GitHub Pages configuration or DNS.
 ## Deployment
 
 The official [Astro/Pages workflow](.github/workflows/pages.yml) deploys validated `main`
-builds through GitHub Actions. CI and the Pages validation gate both pin the public
+builds through GitHub Actions: the job that builds `dist/` runs `npm run validate:site` on it, on
+the same pinned runner image as the validation gate, and uploads exactly that directory for deploy. CI and the Pages validation gate both pin the public
 [`groovemap-music/automation`](https://github.com/groovemap-music/automation) reusable workflow
 by a full reviewed commit.
 Ordinary and Dependabot-authored pull requests use the same required CI job graph with no

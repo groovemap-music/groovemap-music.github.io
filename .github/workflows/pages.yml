@@ -32,7 +32,8 @@ jobs:
 
   build:
     needs: validation
-    runs-on: ubuntu-latest
+    # Same image as the validation job, so the deployed build is built where it was checked.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: '🔎 Check out source'
@@ -52,6 +53,9 @@ jobs:
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: '🏗️ Build static site'
         run: npm run build
+      - name: '✅ Validate built site'
+        # Validates the exact dist/ that is uploaded and deployed below.
+        run: npm run validate:site
       - name: '📤 Upload Pages artifact'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
