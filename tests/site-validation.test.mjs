@@ -6,6 +6,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
+import sharp from 'sharp';
+
 import { brandProvenanceErrors } from '../scripts/brand-validation.mjs';
 import {
   canonicalOrigin,
@@ -381,4 +383,26 @@ test('PNG previews match the promoted SVG sources and declared sizes', async () 
     assert.equal(png.readUInt32BE(16), preview.width);
     assert.equal(png.readUInt32BE(20), preview.height);
   }
+});
+
+test('preview manifest records the locked sharp and libvips versions', async () => {
+  const manifest = JSON.parse(
+    await readFile(
+      path.join(repositoryRoot, 'public/brand/previews.json'),
+      'utf8',
+    ),
+  );
+  const lock = JSON.parse(
+    await readFile(path.join(repositoryRoot, 'package-lock.json'), 'utf8'),
+  );
+  assert.equal(
+    manifest.tool.sharp,
+    lock.packages['node_modules/sharp'].version,
+    'previews.json must be regenerated with just render-previews after a sharp update',
+  );
+  assert.equal(
+    manifest.tool.libvips,
+    sharp.versions.vips,
+    'previews.json must be regenerated with just render-previews after a libvips update',
+  );
 });

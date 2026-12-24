@@ -23,9 +23,10 @@ Astro 7.4.14 and Sharp 0.35.6. The package contains libvips and declares
 - License terms: <https://www.gnu.org/licenses/lgpl-3.0.html>
 - Upstream project: <https://sharp.pixelplumbing.com>
 
-This package is a local build/image-tool dependency. GrooveMap's site uses direct static
-SVG references and does not distribute libvips, Sharp, a dynamic library, or a native
-Node module in the generated Pages artifact. `just license-check` verifies that boundary.
+This package is a local build/image-tool dependency. GrooveMap's site ships static SVGs
+plus two PNG previews (`og-image.png`, `apple-touch-icon.png`) rendered from them with
+Sharp by `just render-previews`; the artifact contains only those pixels and does not
+distribute libvips, Sharp, a dynamic library, or a native Node module. `just license-check` verifies that boundary.
 If a future build distributes the native library or uses it to create shipped derivative
 assets, its LGPL notice, relinking/source-access, and any other applicable obligations
 must be reassessed before publication.
