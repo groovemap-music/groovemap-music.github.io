@@ -73,6 +73,6 @@ test('parses distinct pins from workflow text', () => {
     line.replace('# v0.1.0', '# 0.1.0'),
     line.replace(sha, 'main'),
   ]) {
-    assert.throws(() => parsePins([bad]), /malformed|unsupported/u);
+    assert.throws(() => parsePins([bad]), /malformed|unsupported|bare CR/u);
   }
 });
