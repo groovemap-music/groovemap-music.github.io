@@ -9,7 +9,7 @@ export const automationRepo =
   'https://github.com/groovemap-music/automation.git';
 
 const plainUses =
-  /^[ \t]*(?:-[ \t]+)?uses:[ \t]+[A-Za-z0-9_.\/-]+@[0-9a-f]{40}(?:[ \t]+#[^\n]*)?\r?$/u;
+  /^[ \t]*(?:-[ \t]+)?uses:[ \t]+[A-Za-z0-9_.\/-]+@[0-9a-f]{40}(?:[ \t]+#[^\r\n]*)?\r?$/u;
 const strictLine =
   /^[ \t]*(?:-[ \t]+)?uses:[ \t]*groovemap-music\/automation\/\.github\/workflows\/reusable-ci\.yml@([0-9a-f]{40}) # (v\d+\.\d+\.\d+)[ \t]*\r?$/u;
 
@@ -21,6 +21,11 @@ const strictLine =
 export function parsePins(texts) {
   const seen = new Map();
   for (const text of texts) {
+    // Fail closed on anything a YAML parser could read differently from these
+    // line matches: bare CR line breaks and backslash escapes (e.g. "\\x75ses").
+    if (/\r(?!\n)/u.test(text) || text.includes('\\')) {
+      throw new Error('workflow contains a bare CR or a backslash escape');
+    }
     // Fail closed: every line naming the automation repo, in any case or
     // syntax, must be a strict pin line.
     for (const line of text.split('\n')) {

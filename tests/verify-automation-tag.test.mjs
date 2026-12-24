@@ -58,6 +58,8 @@ test('parses distinct pins from workflow text', () => {
     2,
   );
   for (const bad of [
+    `    "\\x75ses": x/y@${sha}`,
+    `name: a\r    uses: groovemap-music/automation/x@${sha}`,
     line.replace('groovemap-music', 'GrooveMap-Music'),
     `    "uses": groovemap-music/automation/x@${sha} # v0.1.0`,
     '    uses: "groo\\x76emap-music/automation/.github/workflows/reusable-ci.yml@' +
