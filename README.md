@@ -66,7 +66,12 @@ builds through GitHub Actions. CI and the Pages validation gate both pin the pub
 [`groovemap-music/automation`](https://github.com/groovemap-music/automation) reusable workflow
 by a full reviewed commit.
 Ordinary and Dependabot-authored pull requests use the same required CI job graph with no
-actor-specific skips. Pages uses only fully pinned Actions, the `github-pages`
+actor-specific skips. The caller-owned `Automation pin` job in CI runs
+`scripts/verify-automation-tag.mjs` on every automation pin, outside the reusable workflow
+(whose pinned code would otherwise decide whether the check runs). It must be a required
+check in the repository ruleset; that setting is changed by the operator, not by this
+repository. `just hygiene --fetch` runs the same check before fetching automation code.
+Pages uses only fully pinned Actions, the `github-pages`
 environment, deployment concurrency, and job-scoped minimum permissions (`contents:
 read` for validation/build; `pages: write` and `id-token: write` for deployment).
 

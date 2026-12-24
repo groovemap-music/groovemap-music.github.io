@@ -1,2 +1,4 @@
 * @groovemap-music/maintainers
 /.github/ @groovemap-music/maintainers
+/scripts/verify-automation-tag.mjs @groovemap-music/maintainers
+/tests/verify-automation-tag.test.mjs @groovemap-music/maintainers

@@ -54,6 +54,30 @@ assert.match(ci, /^\s{2}schedule:\s*$/mu);
 assert.match(ci, /^permissions:\n\s{2}contents: read$/mu);
 assert.doesNotMatch(ci, /^\s+if:/mu);
 
+// The tag check must be a caller-owned job, never routed through the reusable
+// workflow, whose pinned code decides what runs.
+const pinJob =
+  ci.match(/^ {2}automation-pin:\n((?: {4}.*\n|\n)+)/mu)?.[1] ?? '';
+assert.match(
+  pinJob,
+  /^ {4}name: Automation pin$/mu,
+  'CI must keep the Automation pin job',
+);
+assert.match(pinJob, /^ {4}runs-on: ubuntu-24\.04$/mu);
+assert.doesNotMatch(pinJob, /^ {4}(uses|needs|secrets|if):/mu);
+assert.match(pinJob, /^ {4}permissions:\n {6}contents: read$/mu);
+assert.match(pinJob, /node scripts\/verify-automation-tag\.mjs$/mu);
+assert.equal([...pinJob.matchAll(/^\s+(?:- )?uses: (\S+)/gmu)].length, 1);
+assert.match(
+  pinJob,
+  /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 /u,
+);
+assert.doesNotMatch(ci.replace(pinJob, ''), /verify-automation-tag/u);
+assert.match(
+  await readFile(path.join(root, 'CODEOWNERS'), 'utf8'),
+  /^\/scripts\/verify-automation-tag\.mjs\s+@groovemap-music\/maintainers$/mu,
+);
+
 assert.match(pages, /^\s{2}validation:\n\s{4}uses:/mu);
 assert.match(pages, /^\s{2}build:\n\s{4}needs: validation$/mu);
 assert.match(pages, /^\s{2}deploy:\n\s{4}needs: build$/mu);

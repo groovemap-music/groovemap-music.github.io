@@ -52,6 +52,8 @@ hygiene *args:
     cache="$(git rev-parse --git-common-dir)/publication-hygiene"
     script="$cache/$pin.py"
     if [[ "${1:-}" == --fetch ]]; then
+      # Bind the pin to the release tag its comment names before fetching anything.
+      scripts/npm.sh exec -- node scripts/verify-automation-tag.mjs "$pin"
       if [[ ! -s "$script" ]]; then
         mkdir -p "$cache"
         work="$(mktemp -d "$cache/fetch.XXXXXX")"
