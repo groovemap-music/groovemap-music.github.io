@@ -8,9 +8,8 @@ import { fileURLToPath } from 'node:url';
 export const automationRepo =
   'https://github.com/groovemap-music/automation.git';
 
-const anyRef =
-  /^[ \t]*(?:-[ \t]+)?uses:[ \t]*groovemap-music\/automation\/\.github\/workflows\/reusable-ci\.yml@(\S*)(.*)$/gmu;
-const strictRef = /^([0-9a-f]{40}) # (v\d+\.\d+\.\d+)[ \t]*$/u;
+const strictLine =
+  /^[ \t]*(?:-[ \t]+)?uses:[ \t]*groovemap-music\/automation\/\.github\/workflows\/reusable-ci\.yml@([0-9a-f]{40}) # (v\d+\.\d+\.\d+)[ \t]*\r?$/u;
 
 /**
  * Every distinct { sha, version } pin in the given workflow texts. Any
@@ -20,10 +19,16 @@ const strictRef = /^([0-9a-f]{40}) # (v\d+\.\d+\.\d+)[ \t]*$/u;
 export function parsePins(texts) {
   const seen = new Map();
   for (const text of texts) {
-    for (const [, ref, rest] of text.matchAll(anyRef)) {
-      const m = strictRef.exec(`${ref}${rest}`);
-      if (m === null)
-        throw new Error(`malformed reusable-ci.yml pin: '${ref}${rest}'`);
+    // Fail closed: every line naming the automation repo, in any case or
+    // syntax, must be a strict pin line.
+    for (const line of text.split('\n')) {
+      if (!/groovemap-music\/automation/iu.test(line)) continue;
+      const m = line.match(strictLine);
+      if (m === null) {
+        throw new Error(
+          `malformed or unexpected automation reference: '${line.trim()}'`,
+        );
+      }
       seen.set(`${m[1]} ${m[2]}`, { sha: m[1], version: m[2] });
     }
   }
@@ -76,9 +81,13 @@ function lsRemoteTags(version) {
 
 function main() {
   const dir = '.github/workflows';
-  const texts = readdirSync(dir)
-    .filter((name) => name.endsWith('.yml'))
-    .map((name) => readFileSync(`${dir}/${name}`, 'utf8'));
+  const names = readdirSync(dir);
+  const unexpected = names.filter((name) => !name.endsWith('.yml'));
+  if (unexpected.length > 0) {
+    console.error(`ERROR unexpected files in ${dir}: ${unexpected.join(', ')}`);
+    process.exit(2);
+  }
+  const texts = names.map((name) => readFileSync(`${dir}/${name}`, 'utf8'));
   let pins;
   try {
     pins = parsePins(texts);
