@@ -75,6 +75,16 @@ for (const viewport of viewports) {
           targets.length >= 8,
           `expected the menu, theme and footer targets, found ${targets.map((t) => t.name)}`,
         );
+        const overflow = await page.evaluate(() => ({
+          page: document.documentElement.scrollWidth,
+          screen: document.documentElement.clientWidth,
+          nav: document.querySelector('.site-header .nav').scrollWidth,
+          navBox: document.querySelector('.site-header .nav').clientWidth,
+        }));
+        assert.ok(
+          overflow.page <= overflow.screen && overflow.nav <= overflow.navBox,
+          `page or nav overflows sideways: ${JSON.stringify(overflow)}`,
+        );
         const problems = targets.flatMap((t) => [
           ...(t.width < minTargetPx - 0.5 || t.height < minTargetPx - 0.5
             ? [

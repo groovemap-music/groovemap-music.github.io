@@ -896,6 +896,16 @@ h3 {
     flex-direction: column;
     justify-content: center;
   }
+
+  /* Stack the footer links so no line ever starts or ends on a bare separator dot. */
+  .footer-layout p:last-child {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .footer-layout p:last-child [aria-hidden='true'] {
+    display: none;
+  }
 }
 
 /* Phones: the brand, menu and theme button need about 29rem on one row, so the brand and
