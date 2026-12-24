@@ -802,9 +802,10 @@ h3 {
   display: flex;
   min-height: 11rem;
   padding-block: 2.25rem;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 2rem;
+  gap: 1.25rem 2rem;
 }
 
 .footer-layout p {
@@ -823,6 +824,21 @@ h3 {
   color: var(--text-high);
   font-size: 1.35rem;
   font-weight: 300;
+}
+
+/* Data credits, independence and the site licence: a full-width row under the brand and
+   links, set as body text. */
+.footer-credits {
+  flex-basis: 100%;
+}
+
+/* Links inside running text stay inline, sized by the sentence. WCAG 2.5.8 exempts them
+   (the "Inline" exception), and the tap-target test skips the same [data-inline-links]
+   containers, so this rule and the test cannot disagree. */
+.footer-layout [data-inline-links] a {
+  display: inline;
+  min-width: 0;
+  min-height: 0;
 }
 
 @media (max-width: 780px) {
@@ -938,12 +954,12 @@ h3 {
   }
 
   /* Stack the footer links so no line ever starts or ends on a bare separator dot. */
-  .footer-layout p:last-child {
+  .footer-links {
     display: flex;
     flex-direction: column;
   }
 
-  .footer-layout p:last-child [aria-hidden='true'] {
+  .footer-links [aria-hidden='true'] {
     display: none;
   }
 }

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { credits, dataSources } from '../content/credits.mjs';
 
 interface Props {
   title: string;
@@ -226,12 +227,23 @@ const currentPath = Astro.url.pathname;
           <br />
           <span class="tagline">{tagline}</span>
         </p>
-        <p>
+        <p class="footer-links">
           <a href="https://github.com/groovemap-music">Source on GitHub</a>
           <span aria-hidden="true"> · </span>
           <a href="/about/">About the project</a>
           <span aria-hidden="true"> · </span>
           <a href="/self-host/">Self-host</a>
+        </p>
+        <p class="footer-credits" data-credits data-inline-links>
+          {credits.dataLead}{' '}
+          {dataSources.map((source, index) => (
+            <>
+              {index > 0 && ' and '}
+              <a href={source.href}>{source.name}</a>
+            </>
+          ))}
+          . {credits.notAffiliated} {credits.licenceLead}{' '}
+          <a href={credits.licenceHref}>{credits.licenceName}</a>.
         </p>
       </div>
     </footer>

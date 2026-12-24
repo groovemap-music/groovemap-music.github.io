@@ -7,6 +7,7 @@ import { HtmlValidate } from 'html-validate';
 import { brandProvenanceErrors } from './brand-validation.mjs';
 import {
   canonicalOrigin,
+  footerCreditErrors,
   idsFromHtml,
   letterTouchingCodeErrors,
   normalizeInternalReference,
@@ -57,6 +58,10 @@ async function validateHtmlFile(htmlPath, htmlValidate, report) {
         );
       }
     }
+  }
+
+  for (const error of footerCreditErrors(html)) {
+    report(`${relativePath} ${error}`);
   }
 
   for (const { line, context } of letterTouchingCodeErrors(html)) {

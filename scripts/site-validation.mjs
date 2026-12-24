@@ -1,5 +1,7 @@
 import path from 'node:path';
 
+import { creditLine, credits, dataSources } from '../src/content/credits.mjs';
+
 export const canonicalOrigin = 'https://groovemap.music';
 
 export function normalizeInternalReference(
@@ -98,4 +100,35 @@ export const promotedAssetRoot = 'public';
 // second copy that actually ships. Map a contract destination onto it.
 export function deployedAssetPath(outputRoot, destination) {
   return path.join(outputRoot, path.relative(promotedAssetRoot, destination));
+}
+
+// Every page's footer must credit the data sources by name and link, say that
+// GrooveMap is not affiliated with them, and link the site's licence. Checks the
+// footer only, so the same words elsewhere on a page cannot satisfy it.
+export function footerCreditErrors(html) {
+  const footer = /<footer\b[^>]*>([\s\S]*?)<\/footer>/u.exec(html)?.[1];
+  if (footer === undefined) return ['has no <footer>'];
+  const text = footer
+    .replace(/<[^>]+>/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .replace(/ ([.,])/gu, '$1');
+  const links = new Map();
+  for (const match of footer.matchAll(
+    /<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gu,
+  )) {
+    links.set(match[1], match[2].replace(/<[^>]+>/gu, '').trim());
+  }
+  const errors = [];
+  if (!text.includes(creditLine)) {
+    errors.push(`footer does not read "${creditLine}"`);
+  }
+  for (const { name, href } of [
+    ...dataSources,
+    { name: credits.licenceName, href: credits.licenceHref },
+  ]) {
+    if (links.get(href) !== name) {
+      errors.push(`footer has no "${name}" link to ${href}`);
+    }
+  }
+  return errors;
 }
