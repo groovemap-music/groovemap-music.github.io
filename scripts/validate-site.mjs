@@ -8,6 +8,7 @@ import { brandProvenanceErrors } from './brand-validation.mjs';
 import {
   canonicalOrigin,
   idsFromHtml,
+  letterTouchingCodeErrors,
   normalizeInternalReference,
   outputPathForUrl,
   referencesFromHtml,
@@ -56,6 +57,12 @@ async function validateHtmlFile(htmlPath, htmlValidate, report) {
         );
       }
     }
+  }
+
+  for (const { line, context } of letterTouchingCodeErrors(html)) {
+    report(
+      `${relativePath}:${line} has a letter touching inline <code> (renders joined; add {' '} in the source): ${context}`,
+    );
   }
 
   const requiredMetadata = [

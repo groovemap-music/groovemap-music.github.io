@@ -13,6 +13,7 @@ import {
   canonicalOrigin,
   deployedAssetPath,
   idsFromHtml,
+  letterTouchingCodeErrors,
   normalizeInternalReference,
   outputPathForUrl,
   referencesFromHtml,
@@ -71,6 +72,44 @@ test('extracts references and fragment identifiers from HTML', () => {
     '/brand/favicon.svg',
   ]);
   assert.deepEqual([...idsFromHtml(html)], ['content']);
+});
+
+test('flags a letter touching inline code on either side', () => {
+  // The shape the built self-host page shipped: a source line break before
+  // <code> left no space in the output.
+  const joinedBefore =
+    '<p>In Claude Code, the<code>groovemap-homelab</code> plugin</p>';
+  const joinedAfter = '<p>Run <code>make</code>then stop</p>';
+  assert.deepEqual(
+    letterTouchingCodeErrors(joinedBefore).map(({ line }) => line),
+    [1],
+  );
+  assert.deepEqual(
+    letterTouchingCodeErrors(joinedAfter).map(({ line }) => line),
+    [1],
+  );
+  assert.equal(
+    letterTouchingCodeErrors(joinedBefore)[0].context.includes('the<code>'),
+    true,
+  );
+});
+
+test('accepts a space or punctuation around inline code', () => {
+  const html = [
+    '<p>In Claude Code, the <code>groovemap-homelab</code> plugin.</p>',
+    '<p>Run <code>make</code>, then <code>make test</code>.</p>',
+    '<p>Multi-arch (<code>linux/amd64</code>) images, and (<code>x</code>)</p>',
+  ].join('\n');
+  assert.deepEqual(letterTouchingCodeErrors(html), []);
+});
+
+test('reports the line of each letter-touching code element', () => {
+  const html =
+    '<p>ok <code>a</code></p>\n<p>bad<code>b</code></p>\n<p>x</code>y</p>';
+  assert.deepEqual(
+    letterTouchingCodeErrors(html).map(({ line }) => line),
+    [2, 3],
+  );
 });
 
 test('keeps the Astro root-site and active deployment contracts', async () => {

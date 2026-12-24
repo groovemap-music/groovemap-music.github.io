@@ -66,6 +66,23 @@ export function referencesFromHtml(html) {
   return references;
 }
 
+// A letter must not touch an inline <code> element on either side: Astro drops
+// the whitespace at a source line break, so `the<code>` renders as "thecode".
+// Punctuation next to the element is fine ("</code>, then"), so only letters
+// count. No allowlist: every such adjacency in the built site is a defect.
+const letterTouchingCode = /\p{L}(?=<code(?:\s[^>]*)?>)|(?<=<\/code>)\p{L}/gu;
+
+export function letterTouchingCodeErrors(html) {
+  const errors = [];
+  for (const match of html.matchAll(letterTouchingCode)) {
+    const line = html.slice(0, match.index).split('\n').length;
+    const start = Math.max(0, match.index - 20);
+    const context = html.slice(start, match.index + 40).split('\n')[0];
+    errors.push({ line, context: context.trim() });
+  }
+  return errors;
+}
+
 export function idsFromHtml(html) {
   const ids = new Set();
   const idPattern = /\bid=(?:"([^"]+)"|'([^']+)')/gu;
