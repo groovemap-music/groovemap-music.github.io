@@ -23,42 +23,65 @@
   --shell: min(1120px, calc(100vw - 2.5rem));
 
   /* Warm UI scale, shared with the Graph Explorer. Brand tokens supply the accents. */
-  --bg-void: light-dark(#eeeae3, #0a0908);
-  --bg-deep: light-dark(#f7f4ee, #0e0d0b);
-  --card: light-dark(#fbf9f5, #12110e);
-  --inner: light-dark(#f3efe8, #141310);
-  --border: light-dark(#ddd5c7, #2e2a24);
-  --hover: light-dark(#ebe5db, #24211c);
-  --text-high: light-dark(#1a1714, #f2ede4);
-  --text-mid: light-dark(#4a4339, #cfc6b8);
-  --text-dim: light-dark(#5d564b, #a89f91);
-  --accent: light-dark(var(--groovemap-oxblood), var(--groovemap-brass));
-  --accent-alt: light-dark(var(--groovemap-brass), var(--groovemap-oxblood));
-  --on-accent: light-dark(#ffffff, var(--groovemap-void));
-  --shadow: light-dark(#1a1714, #000000);
+  /* Plain dark values first: a browser without light-dark() keeps them, because a
+     custom property holding an unsupported light-dark() would resolve to nothing. */
+  --bg-void: #0a0908;
+  --bg-deep: #0e0d0b;
+  --card: #12110e;
+  --inner: #141310;
+  --border: #2e2a24;
+  --hover: #24211c;
+  --text-high: #f2ede4;
+  --text-mid: #cfc6b8;
+  --text-dim: #a89f91;
+  --accent: var(--groovemap-brass);
+  --accent-alt: var(--groovemap-oxblood);
+  --on-accent: var(--groovemap-void);
+  --shadow: #000000;
   --muted: var(--text-dim);
   --panel: color-mix(in srgb, var(--inner) 78%, transparent);
-
-  /* Tints are theme-specific because the same wash reads far stronger on cream. */
   --wash-accent-soft: color-mix(in srgb, var(--accent) 7%, transparent);
-  --wash-accent: light-dark(
-    color-mix(in srgb, var(--accent) 14%, transparent),
-    color-mix(in srgb, var(--accent) 24%, transparent)
-  );
-  --wash-alt-soft: light-dark(
-    color-mix(in srgb, var(--accent-alt) 12%, transparent),
-    color-mix(in srgb, var(--accent-alt) 22%, transparent)
-  );
-  --wash-alt: light-dark(
-    color-mix(in srgb, var(--accent-alt) 22%, transparent),
-    color-mix(in srgb, var(--accent-alt) 62%, transparent)
-  );
-  --wash-alt-hero: light-dark(
-    color-mix(in srgb, var(--accent-alt) 18%, transparent),
-    color-mix(in srgb, var(--accent-alt) 35%, transparent)
-  );
+  --wash-accent: color-mix(in srgb, var(--accent) 24%, transparent);
+  --wash-alt-soft: color-mix(in srgb, var(--accent-alt) 22%, transparent);
+  --wash-alt: color-mix(in srgb, var(--accent-alt) 62%, transparent);
+  --wash-alt-hero: color-mix(in srgb, var(--accent-alt) 35%, transparent);
   --line-faint: color-mix(in srgb, var(--border) 12%, transparent);
   --line-soft: color-mix(in srgb, var(--border) 72%, transparent);
+}
+
+/* Where light-dark() is supported, follow color-scheme: light or dark. */
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --bg-void: light-dark(#eeeae3, #0a0908);
+    --bg-deep: light-dark(#f7f4ee, #0e0d0b);
+    --card: light-dark(#fbf9f5, #12110e);
+    --inner: light-dark(#f3efe8, #141310);
+    --border: light-dark(#ddd5c7, #2e2a24);
+    --hover: light-dark(#ebe5db, #24211c);
+    --text-high: light-dark(#1a1714, #f2ede4);
+    --text-mid: light-dark(#4a4339, #cfc6b8);
+    --text-dim: light-dark(#5d564b, #a89f91);
+    --accent: light-dark(var(--groovemap-oxblood), var(--groovemap-brass));
+    --accent-alt: light-dark(var(--groovemap-brass), var(--groovemap-oxblood));
+    --on-accent: light-dark(#ffffff, var(--groovemap-void));
+    --shadow: light-dark(#1a1714, #000000);
+    --wash-accent: light-dark(
+      color-mix(in srgb, var(--accent) 14%, transparent),
+      color-mix(in srgb, var(--accent) 24%, transparent)
+    );
+    --wash-alt-soft: light-dark(
+      color-mix(in srgb, var(--accent-alt) 12%, transparent),
+      color-mix(in srgb, var(--accent-alt) 22%, transparent)
+    );
+    --wash-alt: light-dark(
+      color-mix(in srgb, var(--accent-alt) 22%, transparent),
+      color-mix(in srgb, var(--accent-alt) 62%, transparent)
+    );
+    --wash-alt-hero: light-dark(
+      color-mix(in srgb, var(--accent-alt) 18%, transparent),
+      color-mix(in srgb, var(--accent-alt) 35%, transparent)
+    );
+  }
 }
 
 :root[data-theme='dark'] {
@@ -197,9 +220,12 @@ h3 {
   backdrop-filter: blur(18px);
 }
 
+/* The header items wrap instead of overlapping when they do not fit on one row
+   (narrow screens, larger default text), and the brand never shrinks under the menu. */
 .nav {
   display: flex;
   min-height: 5.4rem;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1.25rem;
@@ -207,6 +233,7 @@ h3 {
 
 .brand-link {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 0.8rem;
   color: var(--text-high);
@@ -235,7 +262,14 @@ h3 {
   letter-spacing: 0.04em;
 }
 
-/* The mark is a full-bleed tile, so it is never clipped with a radius in the header. */
+/* The pinned brand SVGs are a full-bleed square tile with the round record inside
+   (disc radius 37.3% of the tile, centred). The tile colour differs from the header
+   in light theme, so clip the img to the record's circle: no square, no halo. A
+   transparent light mark would let design drop this clip. */
+.mark {
+  clip-path: circle(37.4% at 50% 50%);
+}
+
 .mark-light,
 :root[data-theme='light'] .mark-dark {
   display: none;
@@ -292,6 +326,7 @@ h3 {
   margin: 0;
   padding: 0;
   align-items: center;
+  flex-wrap: wrap;
   margin-left: auto;
   gap: clamp(1rem, 3vw, 2rem);
   list-style: none;
@@ -300,6 +335,7 @@ h3 {
 .nav ul a {
   position: relative;
   padding-block: 0.5rem;
+  white-space: nowrap;
   color: var(--text-dim);
   font-size: 0.92rem;
   font-weight: 700;
@@ -323,10 +359,17 @@ h3 {
   content: '';
 }
 
+/* The hero art's orbits are rotated boxes wider than the art, so they bleed past the hero
+   into the page margin. The full-width band clips them at the screen edge, not at the
+   hero, so wide screens keep the whole orbits and narrow ones cannot scroll sideways. */
+.hero-band {
+  overflow-x: clip;
+}
+
 .hero {
   display: grid;
   min-height: min(790px, calc(100svh - 5.4rem));
-  padding-block: clamp(4rem, 9vw, 8rem);
+  padding-block: clamp(3rem, 6vw, 6rem);
   align-items: center;
   grid-template-columns: minmax(0, 1.16fr) minmax(19rem, 0.84fr);
   gap: clamp(2rem, 6vw, 6rem);
@@ -335,6 +378,13 @@ h3 {
 .hero-copy {
   position: relative;
   z-index: 2;
+}
+
+/* The home headline runs two or three lines at every width, so the line that says what
+   GrooveMap is, the explanation and the buttons reach the first screen. */
+.hero h1 {
+  max-width: 18ch;
+  font-size: clamp(2.25rem, 1rem + 4vw, 4.5rem);
 }
 
 .eyebrow {
@@ -355,6 +405,13 @@ h3 {
 .hero .lede {
   max-width: 58ch;
   margin-bottom: 2.35rem;
+}
+
+.status-line {
+  max-width: 58ch;
+  margin-top: 1.5rem;
+  color: var(--text-high);
+  font-size: 1rem;
 }
 
 .actions {
@@ -496,9 +553,35 @@ h3 {
   text-transform: uppercase;
 }
 
-.signal-line span[aria-hidden='true'] {
+.signal-line > span {
+  white-space: nowrap;
+}
+
+.signal-sources {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.signal-arrow,
+.signal-plus {
   color: var(--accent);
+}
+
+.signal-arrow {
   font-size: 1.2rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .section {
@@ -646,18 +729,43 @@ h3 {
   overflow-wrap: anywhere;
 }
 
-.callout {
+/* About: every public repository, linked, with one line on what it does. */
+.repositories {
   display: grid;
   margin-top: clamp(4rem, 8vw, 7rem);
-  padding-block: 2.5rem;
-  border-block: 1px solid var(--border);
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
-  gap: clamp(2rem, 8vw, 7rem);
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--border);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3rem clamp(2rem, 6vw, 5rem);
 }
 
-.callout p:last-child {
+.repositories-intro {
+  max-width: 62ch;
+  grid-column: 1 / -1;
+}
+
+.repositories-intro p:last-child {
+  margin-bottom: 0;
   color: var(--muted);
   font-size: 1.08rem;
+}
+
+.repository-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 1.1rem;
+  list-style: none;
+}
+
+.repository-list a {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.repository-list p {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
 }
 
 .not-found {
@@ -694,9 +802,10 @@ h3 {
   display: flex;
   min-height: 11rem;
   padding-block: 2.25rem;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 2rem;
+  gap: 1.25rem 2rem;
 }
 
 .footer-layout p {
@@ -704,10 +813,32 @@ h3 {
   color: var(--muted);
 }
 
+.footer-layout a {
+  display: inline-flex;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  align-items: center;
+}
+
 .footer-layout strong {
   color: var(--text-high);
   font-size: 1.35rem;
   font-weight: 300;
+}
+
+/* Data credits, independence and the site licence: a full-width row under the brand and
+   links, set as body text. */
+.footer-credits {
+  flex-basis: 100%;
+}
+
+/* Links inside running text stay inline, sized by the sentence. WCAG 2.5.8 exempts them
+   (the "Inline" exception), and the tap-target test skips the same [data-inline-links]
+   containers, so this rule and the test cannot disagree. */
+.footer-layout [data-inline-links] a {
+  display: inline;
+  min-width: 0;
+  min-height: 0;
 }
 
 @media (max-width: 780px) {
@@ -742,8 +873,6 @@ h3 {
   }
 
   .theme-toggle {
-    width: 2.25rem;
-    height: 2.25rem;
     flex: none;
   }
 
@@ -751,19 +880,35 @@ h3 {
     gap: 0.6rem;
   }
 
+  /* Touch targets: at least 14px text in a box at least 44px square (WCAG 2.5.5). */
   .nav ul a {
-    font-size: 0.68rem;
+    display: inline-flex;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding-block: 0;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
     letter-spacing: 0.04em;
+  }
+
+  .nav ul a[aria-current='page']::after {
+    bottom: 0.4rem;
   }
 
   .hero {
     grid-template-columns: 1fr;
   }
 
+  /* One column: the copy comes first and the art follows it, small enough not to crowd
+     the first screen. */
+  .hero {
+    padding-block: 2rem 3.5rem;
+  }
+
   .hero-art {
-    width: min(25rem, 92vw);
+    width: min(16rem, 64vw);
     margin-inline: auto;
-    order: -1;
   }
 
   .signal-line {
@@ -776,7 +921,7 @@ h3 {
   .card-grid,
   .split,
   .article-grid,
-  .callout,
+  .repositories,
   .not-found {
     grid-template-columns: 1fr;
   }
@@ -806,6 +951,38 @@ h3 {
     align-items: flex-start;
     flex-direction: column;
     justify-content: center;
+  }
+
+  /* Stack the footer links so no line ever starts or ends on a bare separator dot. */
+  .footer-links {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .footer-links [aria-hidden='true'] {
+    display: none;
+  }
+}
+
+/* Phones: the brand, menu and theme button need about 29rem on one row, so the brand and
+   theme button share the first row and the menu takes a full-width row of its own. */
+@media (max-width: 30rem) {
+  .nav {
+    row-gap: 0.15rem;
+    padding-block: 0.75rem 0.35rem;
+  }
+
+  .theme-toggle {
+    order: 1;
+    margin-left: auto;
+  }
+
+  .nav ul {
+    flex-basis: 100%;
+    order: 2;
+    margin-left: 0;
+    justify-content: space-between;
+    column-gap: 0.6rem;
   }
 }
 

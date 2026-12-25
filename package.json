@@ -12,9 +12,11 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@typescript-eslint/parser": "8.76.0",
+    "audit-ci": "7.1.0",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
     "html-validate": "11.29.0",
+    "playwright-core": "1.66.0",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "sharp": "0.35.6",
@@ -37,9 +39,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "licenses:check": "node scripts/check-licenses.mjs",
+    "links:check": "node scripts/check-external-links.mjs",
     "lint": "eslint .",
     "preview": "astro preview",
     "test": "node --test tests/*.test.mjs",
+    "test:smoke": "node --test tests/browser/*.test.mjs",
     "typecheck": "astro check",
     "validate:site": "node scripts/validate-site.mjs"
   },

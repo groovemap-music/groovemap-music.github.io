@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { status } from '../../content/status.mjs';
 
 const guide =
   'https://github.com/groovemap-music/deployment/blob/main/docs/homelab.md';
@@ -20,6 +21,9 @@ const repository = 'https://github.com/groovemap-music/deployment';
         and MusicBrainz datasets. If you have a Docker host with room to spare,
         you can run your own copy.
       </p>
+      <p class="status-line" data-status>
+        <strong>Today:</strong> {status.works} {status.notYet}
+      </p>
     </header>
 
     <div class="article-grid">
@@ -31,13 +35,15 @@ const repository = 'https://github.com/groovemap-music/deployment';
             v2.
           </li>
           <li>
-            <strong>An amd64 machine.</strong> The images are built for
-            <code>linux/amd64</code> only.
+            <strong>An amd64 or arm64 machine.</strong> The images are
+            multi-arch (<code>linux/amd64</code> and <code>linux/arm64</code>),
+            so either runs the whole stack natively.
           </li>
           <li>
-            <strong>Memory and disk.</strong> Plan on a machine in the 16 GB of
-            memory and 100 GB of free disk class, with more recommended. The
-            guide has the current numbers.
+            <strong>Memory and disk.</strong> At least 16 GB of memory for
+            Docker and 310 GB of free disk; the deploy command refuses to start
+            below either. Plan on 450 GB of disk with MusicBrainz, and 32 GB of
+            memory is recommended. The guide has the current numbers.
           </li>
           <li>
             <strong>Patience on the first load.</strong> Importing the datasets
@@ -54,10 +60,10 @@ const repository = 'https://github.com/groovemap-music/deployment';
           your URLs when the import is done.
         </p>
         <p>
-          <strong>Let an AI agent do it.</strong> In Claude Code, the
+          <strong>Let an AI agent do it.</strong> In Claude Code, the{' '}
           <code>groovemap-homelab</code> plugin fits GrooveMap into your reverse
-          proxy, storage, and ports. Add it with
-          <code>/plugin marketplace add groovemap-music/deployment</code>, then
+          proxy, storage, and ports. Add it with{' '}
+          <code>/plugin marketplace add groovemap-music/deployment</code>, then{' '}
           <code>/plugin install groovemap-homelab@groovemap</code>.
         </p>
       </section>

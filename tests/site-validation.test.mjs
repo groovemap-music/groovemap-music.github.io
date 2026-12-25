@@ -6,14 +6,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
+import sharp from 'sharp';
+
 import { brandProvenanceErrors } from '../scripts/brand-validation.mjs';
 import {
   canonicalOrigin,
   deployedAssetPath,
   idsFromHtml,
+  letterTouchingCodeErrors,
   normalizeInternalReference,
   outputPathForUrl,
   referencesFromHtml,
+  securityTxtErrors,
 } from '../scripts/site-validation.mjs';
 import {
   brandContractErrors,
@@ -69,6 +73,44 @@ test('extracts references and fragment identifiers from HTML', () => {
     '/brand/favicon.svg',
   ]);
   assert.deepEqual([...idsFromHtml(html)], ['content']);
+});
+
+test('flags a letter touching inline code on either side', () => {
+  // The shape the built self-host page shipped: a source line break before
+  // <code> left no space in the output.
+  const joinedBefore =
+    '<p>In Claude Code, the<code>groovemap-homelab</code> plugin</p>';
+  const joinedAfter = '<p>Run <code>make</code>then stop</p>';
+  assert.deepEqual(
+    letterTouchingCodeErrors(joinedBefore).map(({ line }) => line),
+    [1],
+  );
+  assert.deepEqual(
+    letterTouchingCodeErrors(joinedAfter).map(({ line }) => line),
+    [1],
+  );
+  assert.equal(
+    letterTouchingCodeErrors(joinedBefore)[0].context.includes('the<code>'),
+    true,
+  );
+});
+
+test('accepts a space or punctuation around inline code', () => {
+  const html = [
+    '<p>In Claude Code, the <code>groovemap-homelab</code> plugin.</p>',
+    '<p>Run <code>make</code>, then <code>make test</code>.</p>',
+    '<p>Multi-arch (<code>linux/amd64</code>) images, and (<code>x</code>)</p>',
+  ].join('\n');
+  assert.deepEqual(letterTouchingCodeErrors(html), []);
+});
+
+test('reports the line of each letter-touching code element', () => {
+  const html =
+    '<p>ok <code>a</code></p>\n<p>bad<code>b</code></p>\n<p>x</code>y</p>';
+  assert.deepEqual(
+    letterTouchingCodeErrors(html).map(({ line }) => line),
+    [2, 3],
+  );
 });
 
 test('keeps the Astro root-site and active deployment contracts', async () => {
@@ -127,7 +169,12 @@ test('builds once before license validation in the local check DAG', async () =>
 
   const installRecipe = /^install-check:\s+(.+)$/mu.exec(justfile);
   assert.ok(installRecipe, 'Justfile must define the install-check recipe');
-  assert.deepEqual(installRecipe[1].trim().split(/\s+/u), ['validate-site']);
+  // install-check is the CI step that runs after the build, so the browser
+  // smoke test rides on it and CI cannot skip it.
+  assert.deepEqual(installRecipe[1].trim().split(/\s+/u), [
+    'validate-site',
+    'smoke',
+  ]);
   assert.ok(!dependencies.includes('promote-brand'));
 });
 
@@ -150,7 +197,7 @@ test('keeps public copy current and out of internal transition language', async 
     assert.doesNotMatch(publicCopy, new RegExp(stalePhrase, 'iu'));
   }
   assert.match(publicCopy, /public repositories/iu);
-  assert.match(publicCopy, /https:\/\/github\.com\/groovemap-music/u);
+  assert.match(publicCopy, /https:\/\/github\.com\/groovemap-music\b/u);
 });
 
 test('documents current Pages, DNS, and brand ownership', async () => {
@@ -167,8 +214,16 @@ test('documents current Pages, DNS, and brand ownership', async () => {
   assert.match(readme, /github\.com\/groovemap-music\/design/u);
   assert.match(readme, /github\.com\/groovemap-music\/automation/u);
   assert.match(runbook, /groovemap-music\/groovemap-music\.github\.io/u);
-  assert.match(runbook, /groovemap-music\/infra/u);
-  assert.match(runbook, /SimplicityGuy\/cloud/u);
+  // Pages and DNS ownership is stated once, without mapping the private
+  // repositories; tests/public-text.test.mjs keeps their internals out.
+  assert.match(
+    readme,
+    /Pages\s+and\s+DNS\s+are\s+managed\s+in\s+private\s+infrastructure\s+repos/u,
+  );
+  assert.match(
+    runbook,
+    /Pages and DNS configuration: managed in private infrastructure repos/u,
+  );
   assert.match(runbook, /dig \+short groovemap\.music A/u);
   assert.match(runbook, /https:\/\/www\.groovemap\.music\//u);
   assert.equal(provenance.canonicalRepository, designRepository);
@@ -334,7 +389,7 @@ test('rejects provenance that unpins the design repository or commit', async (t)
   t.after(() => rm(fixture.repositoryRoot, { force: true, recursive: true }));
 
   const errors = await brandProvenanceErrors({
-    designRepository: 'https://github.com/groovemap-music/other',
+    designRepository: 'https://github.com/example/design',
     designRevision: '0000000000000000000000000000000000000000',
     outputRoot: fixture.outputRoot,
     promotedAssets: [],
@@ -342,7 +397,7 @@ test('rejects provenance that unpins the design repository or commit', async (t)
   });
 
   assert.deepEqual(errors, [
-    'brand provenance must name the public design repository https://github.com/groovemap-music/other',
+    'brand provenance must name the public design repository https://github.com/example/design',
     'brand provenance must name the pinned full design commit 0000000000000000000000000000000000000000',
     'brand provenance asset contract does not match the reviewed design outputs',
   ]);
@@ -368,4 +423,55 @@ test('PNG previews match the promoted SVG sources and declared sizes', async () 
     assert.equal(png.readUInt32BE(16), preview.width);
     assert.equal(png.readUInt32BE(20), preview.height);
   }
+});
+
+test('preview manifest records the locked sharp and libvips versions', async () => {
+  const manifest = JSON.parse(
+    await readFile(
+      path.join(repositoryRoot, 'public/brand/previews.json'),
+      'utf8',
+    ),
+  );
+  const lock = JSON.parse(
+    await readFile(path.join(repositoryRoot, 'package-lock.json'), 'utf8'),
+  );
+  assert.equal(
+    manifest.tool.sharp,
+    lock.packages['node_modules/sharp'].version,
+    'previews.json must be regenerated with just render-previews after a sharp update',
+  );
+  assert.equal(
+    manifest.tool.libvips,
+    sharp.versions.vips,
+    'previews.json must be regenerated with just render-previews after a libvips update',
+  );
+});
+
+test('security.txt follows RFC 9116 and names no mailbox', async () => {
+  const shipped = await readFile(
+    path.join(repositoryRoot, 'public', '.well-known', 'security.txt'),
+    'utf8',
+  );
+  assert.deepEqual(securityTxtErrors(shipped), []);
+
+  const now = Date.parse('2026-12-24T00:00:00Z');
+  const base = [
+    'Contact: https://github.com/groovemap-music/groovemap-music.github.io/security/advisories/new',
+    'Expires: 2027-06-01T00:00:00Z',
+    'Preferred-Languages: en',
+    `Canonical: ${canonicalOrigin}/.well-known/security.txt`,
+  ];
+  assert.deepEqual(securityTxtErrors(base.join('\n'), now), []);
+  const variant = (index, line) =>
+    securityTxtErrors(base.with(index, line).join('\n'), now);
+  assert.match(
+    variant(0, 'Contact: mailto:security@example.com')[0],
+    /mailbox/u,
+  );
+  assert.match(variant(0, 'Contact: not a uri')[0], /not a URI/u);
+  assert.match(variant(0, 'Contact: http://example.com/x')[0], /https/u);
+  assert.match(variant(1, 'Expires: 2026-01-01T00:00:00Z')[0], /future/u);
+  assert.match(variant(1, 'Expires: 2028-06-01T00:00:00Z')[0], /year/u);
+  assert.match(variant(1, 'Expires: soon')[0], /ISO 8601/u);
+  assert.match(variant(3, 'Canonical: https://example.com/x')[0], /Canonical/u);
 });

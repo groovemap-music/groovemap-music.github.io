@@ -7,10 +7,13 @@ import { HtmlValidate } from 'html-validate';
 import { brandProvenanceErrors } from './brand-validation.mjs';
 import {
   canonicalOrigin,
+  footerCreditErrors,
   idsFromHtml,
+  letterTouchingCodeErrors,
   normalizeInternalReference,
   outputPathForUrl,
   referencesFromHtml,
+  securityTxtErrors,
 } from './site-validation.mjs';
 import {
   filesUnder,
@@ -58,10 +61,22 @@ async function validateHtmlFile(htmlPath, htmlValidate, report) {
     }
   }
 
+  for (const error of footerCreditErrors(html)) {
+    report(`${relativePath} ${error}`);
+  }
+
+  for (const { line, context } of letterTouchingCodeErrors(html)) {
+    report(
+      `${relativePath}:${line} has a letter touching inline <code> (renders joined; add {' '} in the source): ${context}`,
+    );
+  }
+
   const requiredMetadata = [
     /<title>[^<]+<\/title>/u,
     /<meta name="description" content="[^"]+">/u,
-    /<link rel="canonical" href="https:\/\/groovemap\.music\/[^"]*">/u,
+    ...(relativePath === '404.html'
+      ? [/<meta name="robots" content="noindex">/u]
+      : [/<link rel="canonical" href="https:\/\/groovemap\.music\/[^"]*">/u]),
     /<meta property="og:title" content="[^"]+">/u,
     /<meta property="og:description" content="[^"]+">/u,
     /<meta property="og:image" content="https:\/\/groovemap\.music\/brand\/og-image\.png">/u,
@@ -72,6 +87,9 @@ async function validateHtmlFile(htmlPath, htmlValidate, report) {
     /<meta name="theme-color" content="#0e0d0b" media="\(prefers-color-scheme: dark\)">/u,
     /<meta name="theme-color" content="#eeeae3" media="\(prefers-color-scheme: light\)">/u,
   ];
+  if (relativePath === '404.html' && /rel="canonical"/u.test(html)) {
+    report('404.html must not carry a canonical link');
+  }
   for (const requirement of requiredMetadata) {
     if (!requirement.test(html)) {
       report(
@@ -120,17 +138,9 @@ async function validateStaticContract(report) {
     path.join(outputRoot, '.well-known', 'security.txt'),
     'utf8',
   );
-  for (const field of [
-    'Contact: mailto:security@simplicityguy.com',
-    'Preferred-Languages: en',
-    'Canonical: https://groovemap.music/.well-known/security.txt',
-  ]) {
-    if (!securityTxt.split('\n').includes(field))
-      report(`.well-known/security.txt is missing "${field}"`);
+  for (const error of securityTxtErrors(securityTxt)) {
+    report(`.well-known/security.txt ${error}`);
   }
-  const expires = /^Expires: (.+)$/mu.exec(securityTxt)?.[1];
-  if (!expires || !(Date.parse(expires) > Date.now()))
-    report('.well-known/security.txt needs an Expires date in the future');
 
   const manifest = await readJson(path.join(outputRoot, 'site.webmanifest'));
   if (manifest.name !== 'GrooveMap' || manifest.start_url !== undefined) {

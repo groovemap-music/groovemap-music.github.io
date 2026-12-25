@@ -1,13 +1,15 @@
 ---
 import '../styles/global.css';
+import { credits, dataSources } from '../content/credits.mjs';
 
 interface Props {
   title: string;
   description: string;
   path: string;
+  noindex?: boolean;
 }
 
-const { title, description, path } = Astro.props;
+const { title, description, path, noindex = false } = Astro.props;
 const site = Astro.site ?? new URL('https://groovemap.music');
 const canonical = new URL(path, site);
 const socialImage = new URL('/brand/og-image.png', site);
@@ -49,7 +51,9 @@ const currentPath = Astro.url.pathname;
           }
         };
         const apply = () => {
-          const theme = stored() ?? (media.matches ? 'light' : 'dark');
+          const system = media.matches ? 'light' : 'dark';
+          const choice = stored();
+          const theme = choice ?? system;
           root.dataset.theme = theme;
           for (const meta of document.querySelectorAll(
             'meta[name="theme-color"]',
@@ -57,13 +61,19 @@ const currentPath = Astro.url.pathname;
             meta.removeAttribute('media');
             meta.setAttribute('content', colors[theme]);
           }
-          const other = theme === 'dark' ? 'light' : 'dark';
+          // Cycle: follow the system -> the other theme -> the system's own
+          // theme pinned -> follow the system. The label names the next step.
+          const opposite = system === 'dark' ? 'light' : 'dark';
+          const next =
+            choice === null ? opposite : choice === opposite ? system : null;
+          const label =
+            next === null ? 'Use system theme' : `Switch to ${next} theme`;
           for (const button of document.querySelectorAll(
             '[data-theme-toggle]',
           )) {
             button.hidden = false;
-            button.setAttribute('aria-label', `Switch to ${other} theme`);
-            button.setAttribute('aria-pressed', String(theme === 'light'));
+            button.setAttribute('aria-label', label);
+            button.dataset.themeNext = next ?? 'system';
           }
         };
         apply();
@@ -72,20 +82,25 @@ const currentPath = Astro.url.pathname;
         document.addEventListener('DOMContentLoaded', apply);
         document.addEventListener('click', (event) => {
           if (!(event.target instanceof Element)) return;
-          if (!event.target.closest('[data-theme-toggle]')) return;
-          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          const button = event.target.closest('[data-theme-toggle]');
+          if (!button) return;
+          const next = button.dataset.themeNext;
           try {
-            localStorage.setItem(key, next);
+            if (next === 'light' || next === 'dark') {
+              localStorage.setItem(key, next);
+            } else {
+              localStorage.removeItem(key);
+            }
           } catch {
             // Storage can be blocked; the choice still applies for this page.
           }
-          root.dataset.theme = next;
           apply();
         });
       })();
     </script>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href={touchIcon} />
     <link rel="manifest" href="/site.webmanifest" />
@@ -100,7 +115,7 @@ const currentPath = Astro.url.pathname;
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="GrooveMap — explore the connections behind music"
+      content="GrooveMap — music knowledge graph. A vinyl record overlaid with a network of connected nodes, beside the groovemap wordmark."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -108,7 +123,7 @@ const currentPath = Astro.url.pathname;
     <meta name="twitter:image" content={socialImage} />
     <meta
       name="twitter:image:alt"
-      content="GrooveMap — explore the connections behind music"
+      content="GrooveMap — music knowledge graph. A vinyl record overlaid with a network of connected nodes, beside the groovemap wordmark."
     />
     <title>{title}</title>
   </head>
@@ -169,7 +184,6 @@ const currentPath = Astro.url.pathname;
           type="button"
           data-theme-toggle
           aria-label="Switch theme"
-          aria-pressed="false"
           hidden
         >
           <svg
@@ -213,12 +227,23 @@ const currentPath = Astro.url.pathname;
           <br />
           <span class="tagline">{tagline}</span>
         </p>
-        <p>
+        <p class="footer-links">
           <a href="https://github.com/groovemap-music">Source on GitHub</a>
           <span aria-hidden="true"> · </span>
           <a href="/about/">About the project</a>
           <span aria-hidden="true"> · </span>
           <a href="/self-host/">Self-host</a>
+        </p>
+        <p class="footer-credits" data-credits data-inline-links>
+          {credits.dataLead}{' '}
+          {dataSources.map((source, index) => (
+            <>
+              {index > 0 && ' and '}
+              <a href={source.href}>{source.name}</a>
+            </>
+          ))}
+          . {credits.notAffiliated} {credits.licenceLead}{' '}
+          <a href={credits.licenceHref}>{credits.licenceName}</a>.
         </p>
       </div>
     </footer>

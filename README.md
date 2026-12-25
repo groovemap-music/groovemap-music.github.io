@@ -14,11 +14,18 @@ You need [mise](https://mise.jdx.dev) to install the pinned Node, npm, and `just
 versions (`.mise.toml`).
 
 ```sh
+mise trust   # once per clone: mise refuses to read an untrusted .mise.toml
 mise install
 just setup   # npm ci: install exactly what package-lock.json lists
 just dev     # start the local dev server; open the URL it prints
 just check   # run every check before you open a pull request
 ```
+
+`mise trust` is a separate step because mise will not run the tools a config file names
+until you have said you trust that file. Without mise, `npm ci && npm run dev` also works
+when the Node on your `PATH` is exactly the version pinned in `.mise.toml`; the `just`
+recipes fall back to it and stop with a message if the version differs. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the rest of the setup.
 
 The package lock is authoritative. `just setup` uses `npm ci`; do not replace it with an
 unlocked install in CI.
@@ -52,9 +59,28 @@ just preview
 
 `just check` runs formatting, Astro-aware lint and type checks, unit and automation
 contract tests, one production build, generated HTML/accessibility/link/asset/metadata validation,
-locked-dependency license policy, and repository/history secret scans. `just install-check`
-validates an existing build without rebuilding it. `just audit` is separate because it
-intentionally contacts an advisory service.
+a browser smoke test, locked-dependency license policy, and repository/history secret scans.
+`just install-check` validates an existing build without rebuilding it. `just audit` is
+separate because it intentionally contacts an advisory service.
+
+The browser smoke test (`just smoke`, part of `just install-check`) opens every built page
+in headless Google Chrome at 320, 390 and 1440 px, in light and dark, and fails when a page
+scrolls sideways (`scrollWidth > clientWidth`) or header items overlap or leave the screen.
+It drives the Chrome installed on the machine through the pinned `playwright-core` package,
+which downloads no browsers; do not run `playwright install`. GitHub's Ubuntu runners include
+Chrome. Elsewhere, install Chrome or set `CHROME_PATH` to a Chrome or Chromium binary. A
+missing browser fails the check; it never skips.
+
+External links are checked by `just link-check` after a build. It contacts every linked
+site, so it is not part of `just check`; the [Links workflow](.github/workflows/links.yml)
+runs it every Monday and on demand, and fails on any link that does not answer 2xx.
+
+The self-host page's sizing and architecture requirements are pinned by
+`tests/self-host-requirements.test.mjs` to the figures in the deployment repository's
+homelab guide, which `just deploy` enforces. To check those figures against the guide
+itself, set `GROOVEMAP_DEPLOYMENT_REPO` to a checkout of
+[`groovemap-music/deployment`](https://github.com/groovemap-music/deployment) and run
+`just test`; without it that comparison is skipped and the gate stays offline.
 
 The generated site is written to ignored `dist/`. Local preview is a static-file check;
 it does not emulate GitHub Pages configuration or DNS.
@@ -62,7 +88,8 @@ it does not emulate GitHub Pages configuration or DNS.
 ## Deployment
 
 The official [Astro/Pages workflow](.github/workflows/pages.yml) deploys validated `main`
-builds through GitHub Actions. CI and the Pages validation gate both pin the public
+builds through GitHub Actions: the job that builds `dist/` runs `npm run validate:site` on it, on
+the same pinned runner image as the validation gate, and uploads exactly that directory for deploy. CI and the Pages validation gate both pin the public
 [`groovemap-music/automation`](https://github.com/groovemap-music/automation) reusable workflow
 by a full reviewed commit.
 Ordinary and Dependabot-authored pull requests use the same required CI job graph with no
@@ -76,16 +103,8 @@ environment, deployment concurrency, and job-scoped minimum permissions (`conten
 read` for validation/build; `pages: write` and `id-token: write` for deployment).
 
 `public/CNAME` documents the custom domain and follows Astro's deployment guidance. Pages
-settings are managed from the private `groovemap-music/infra` repository (`tofu/pages.tf`);
-the Cloudflare DNS records are managed from the private `SimplicityGuy/cloud` repository
-(`infra/opentofu/cloudflare/cloudflare_dns_external.tf`). Both repositories are private, so
-you may not be able to open them. A CNAME file alone does not mutate either system.
-
-The site is live at <https://groovemap.music>. In that repository, the GitHub Pages
-domain-verification record is created only when `cloudflare_zone_groovemap` and
-`groovemap_github_pages_verification_token` are set. The apex A/AAAA and `www` CNAME
-records are created only when `groovemap_pages_dns_approved` is `true` (default `false`;
-it requires the zone to be set).
+and DNS are managed in private infrastructure repos; changing `public/CNAME` alone changes
+neither. The site is live at <https://groovemap.music>.
 
 ## Versioning, release, and license
 

@@ -21,12 +21,13 @@ const requiredInputs = [
 
 assert.deepEqual(
   (await readdir(workflows)).sort(),
-  ['ci.yml', 'pages.yml'],
-  'only the reviewed CI and Pages workflows may be active',
+  ['ci.yml', 'links.yml', 'pages.yml'],
+  'only the reviewed CI, Links, and Pages workflows may be active',
 );
 
 const ci = await readFile(path.join(workflows, 'ci.yml'), 'utf8');
 const pages = await readFile(path.join(workflows, 'pages.yml'), 'utf8');
+const links = await readFile(path.join(workflows, 'links.yml'), 'utf8');
 const dependabot = await readFile(
   path.join(root, '.github', 'dependabot.yml'),
   'utf8',
@@ -84,12 +85,27 @@ assert.match(pages, /^\s{2}deploy:\n\s{4}needs: build$/mu);
 assert.match(pages, /^\s{6}pages: write$/mu);
 assert.match(pages, /^\s{6}id-token: write$/mu);
 
+// The weekly external link check: read-only, scheduled, pinned, and it must
+// actually build the site and run the checker.
+assert.match(links, /^\s{2}schedule:\n\s{4}- cron: '[^']+'$/mu);
+assert.match(links, /^\s{2}workflow_dispatch:\s*$/mu);
+assert.doesNotMatch(links, /^\s{2}(pull_request|push|pull_request_target):/mu);
+assert.match(links, /^permissions:\n\s{2}contents: read\n\n/mu);
+assert.doesNotMatch(links, /: write\b|secrets\./u);
+assert.match(links, /persist-credentials: false/u);
+for (const action of links.matchAll(/uses:\s+([^\s]+)/gu)) {
+  assert.match(action[1], /@[0-9a-f]{40}$/u, `${action[1]} must be pinned`);
+}
+assert.match(links, /^\s+npm ci$/mu);
+assert.match(links, /run: npm run build$/mu);
+assert.match(links, /run: npm run links:check$/mu);
+
 assert.match(dependabot, /package-ecosystem: github-actions/u);
 assert.match(dependabot, /package-ecosystem: npm/u);
 assert.match(dependabot, /labels: \[dependencies, github-actions\]/u);
 
-for (const file of [ci, pages, dependabot]) {
+for (const file of [ci, pages, links, dependabot]) {
   assert.doesNotMatch(file, /renovate|claude/iu);
 }
 
-console.log('CI, Pages, and Dependabot automation contracts are valid.');
+console.log('CI, Links, Pages, and Dependabot automation contracts are valid.');
