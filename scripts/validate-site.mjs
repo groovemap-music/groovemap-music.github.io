@@ -13,6 +13,7 @@ import {
   normalizeInternalReference,
   outputPathForUrl,
   referencesFromHtml,
+  securityTxtErrors,
 } from './site-validation.mjs';
 import {
   filesUnder,
@@ -137,17 +138,9 @@ async function validateStaticContract(report) {
     path.join(outputRoot, '.well-known', 'security.txt'),
     'utf8',
   );
-  for (const field of [
-    'Contact: mailto:security@simplicityguy.com',
-    'Preferred-Languages: en',
-    'Canonical: https://groovemap.music/.well-known/security.txt',
-  ]) {
-    if (!securityTxt.split('\n').includes(field))
-      report(`.well-known/security.txt is missing "${field}"`);
+  for (const error of securityTxtErrors(securityTxt)) {
+    report(`.well-known/security.txt ${error}`);
   }
-  const expires = /^Expires: (.+)$/mu.exec(securityTxt)?.[1];
-  if (!expires || !(Date.parse(expires) > Date.now()))
-    report('.well-known/security.txt needs an Expires date in the future');
 
   const manifest = await readJson(path.join(outputRoot, 'site.webmanifest'));
   if (manifest.name !== 'GrooveMap' || manifest.start_url !== undefined) {
