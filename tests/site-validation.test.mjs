@@ -17,6 +17,7 @@ import {
   normalizeInternalReference,
   outputPathForUrl,
   referencesFromHtml,
+  securityTxtErrors,
 } from '../scripts/site-validation.mjs';
 import {
   brandContractErrors,
@@ -444,4 +445,33 @@ test('preview manifest records the locked sharp and libvips versions', async () 
     sharp.versions.vips,
     'previews.json must be regenerated with just render-previews after a libvips update',
   );
+});
+
+test('security.txt follows RFC 9116 and names no mailbox', async () => {
+  const shipped = await readFile(
+    path.join(repositoryRoot, 'public', '.well-known', 'security.txt'),
+    'utf8',
+  );
+  assert.deepEqual(securityTxtErrors(shipped), []);
+
+  const now = Date.parse('2026-12-24T00:00:00Z');
+  const base = [
+    'Contact: https://github.com/groovemap-music/groovemap-music.github.io/security/advisories/new',
+    'Expires: 2027-06-01T00:00:00Z',
+    'Preferred-Languages: en',
+    `Canonical: ${canonicalOrigin}/.well-known/security.txt`,
+  ];
+  assert.deepEqual(securityTxtErrors(base.join('\n'), now), []);
+  const variant = (index, line) =>
+    securityTxtErrors(base.with(index, line).join('\n'), now);
+  assert.match(
+    variant(0, 'Contact: mailto:security@example.com')[0],
+    /mailbox/u,
+  );
+  assert.match(variant(0, 'Contact: not a uri')[0], /not a URI/u);
+  assert.match(variant(0, 'Contact: http://example.com/x')[0], /https/u);
+  assert.match(variant(1, 'Expires: 2026-01-01T00:00:00Z')[0], /future/u);
+  assert.match(variant(1, 'Expires: 2028-06-01T00:00:00Z')[0], /year/u);
+  assert.match(variant(1, 'Expires: soon')[0], /ISO 8601/u);
+  assert.match(variant(3, 'Canonical: https://example.com/x')[0], /Canonical/u);
 });

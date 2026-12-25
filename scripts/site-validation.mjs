@@ -132,3 +132,70 @@ export function footerCreditErrors(html) {
   }
   return errors;
 }
+
+const securityMaxAgeMs = 366 * 24 * 60 * 60 * 1000;
+
+// RFC 9116 checks for security.txt: Contact is a URI that is not a mailbox
+// (the site names no mailbox; reports go through GitHub's private advisory
+// form), Expires is a future date under a year out, and Canonical points at
+// the file's own deployed URL.
+export function securityTxtErrors(text, now = Date.now()) {
+  const fields = new Map();
+  for (const line of text.split('\n')) {
+    const match = /^([A-Za-z-]+): (.+)$/u.exec(line.trim());
+    if (match) {
+      const values = fields.get(match[1]) ?? [];
+      values.push(match[2]);
+      fields.set(match[1], values);
+    }
+  }
+  const errors = [];
+
+  const contacts = fields.get('Contact') ?? [];
+  if (contacts.length === 0) errors.push('has no Contact field');
+  for (const contact of contacts) {
+    let uri;
+    try {
+      uri = new URL(contact);
+    } catch {
+      errors.push(`Contact "${contact}" is not a URI`);
+      continue;
+    }
+    if (uri.protocol === 'mailto:') {
+      errors.push(
+        `Contact "${contact}" is a mailbox; use the GitHub advisory form`,
+      );
+    } else if (uri.protocol !== 'https:') {
+      errors.push(`Contact "${contact}" must be an https: URI`);
+    }
+  }
+
+  const expires = fields.get('Expires') ?? [];
+  if (expires.length !== 1) {
+    errors.push('needs exactly one Expires field');
+  } else {
+    const time = Date.parse(expires[0]);
+    if (
+      !/^\d{4}-\d\d-\d\dT[\d:.]+(Z|[+-]\d\d:\d\d)$/u.test(expires[0]) ||
+      Number.isNaN(time)
+    ) {
+      errors.push(`Expires "${expires[0]}" is not an ISO 8601 date-time`);
+    } else if (time <= now) {
+      errors.push('Expires must be in the future');
+    } else if (time - now > securityMaxAgeMs) {
+      errors.push('Expires must be less than a year away');
+    }
+  }
+
+  if (!(fields.get('Preferred-Languages') ?? []).includes('en')) {
+    errors.push('Preferred-Languages must include en');
+  }
+  if (
+    !(fields.get('Canonical') ?? []).includes(
+      `${canonicalOrigin}/.well-known/security.txt`,
+    )
+  ) {
+    errors.push('Canonical must be the deployed security.txt URL');
+  }
+  return errors;
+}
