@@ -10,6 +10,7 @@ import {
   checkLink,
   collectExternalLinks,
   describeFailure,
+  refusesScripts,
 } from '../scripts/check-external-links.mjs';
 import {
   canonicalOrigin,
@@ -166,4 +167,64 @@ test('reports broken and unreachable links with the pages that link them', async
     describeFailure(failures[0]),
     `${web.origin}/gone -> 404 (linked from /)`,
   );
+});
+
+test('settles a script-refusing host in a browser and keeps other 403s as failures', async (t) => {
+  const web = await fixtureWeb();
+  t.after(() => web.close());
+  const root = await mkdtemp(path.join(tmpdir(), 'links-'));
+  t.after(() => rm(root, { force: true, recursive: true }));
+  const host = 'www.discogs.com';
+  assert.ok(refusesScripts.has(host));
+  // Stand-in for fetch: the listed host answers 403, as Discogs does.
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) =>
+    new URL(url).hostname === host
+      ? new Response('no', { status: 403 })
+      : realFetch(url, init);
+  t.after(() => {
+    globalThis.fetch = realFetch;
+  });
+  await writeFile(
+    path.join(root, 'index.html'),
+    `<a href="https://${host}/">x</a><a href="${web.origin}/gone">y</a>`,
+  );
+
+  const opened = [];
+  const viaBrowser = await checkExternalLinks(root, {
+    ...fast,
+    openInBrowser: async (url) => (opened.push(url), 200),
+  });
+  assert.deepEqual(opened, [`https://${host}/`]);
+  assert.deepEqual(
+    viaBrowser.failures.map((failure) => failure.url),
+    [`${web.origin}/gone`],
+  );
+  assert.equal(viaBrowser.unverified.length, 0);
+
+  const refused = await checkExternalLinks(root, {
+    ...fast,
+    openInBrowser: async () => 403,
+  });
+  assert.deepEqual(
+    refused.unverified.map((link) => link.url),
+    [`https://${host}/`],
+  );
+  assert.equal(refused.failures.length, 1);
+
+  // Chrome answering anything but 2xx or 403, or not at all, is a dead link.
+  for (const answer of [404, 500, 0]) {
+    const dead = await checkExternalLinks(root, {
+      ...fast,
+      openInBrowser: async () => answer,
+    });
+    assert.equal(dead.unverified.length, 0, `chrome ${answer}`);
+    const failure = dead.failures.find((f) => f.url === `https://${host}/`);
+    assert.ok(failure, `chrome ${answer} is a failure`);
+    assert.equal(failure.browserStatus, answer);
+    assert.match(
+      describeFailure(failure),
+      new RegExp(`in Chrome \\(${answer || 'no answer'}\\)`, 'u'),
+    );
+  }
 });

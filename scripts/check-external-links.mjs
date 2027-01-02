@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { launchChrome } from './browser.mjs';
 import { filesUnder, repositoryRoot } from './filesystem.mjs';
 import {
   canonicalOrigin,
@@ -48,6 +49,10 @@ export async function collectExternalLinks(outputRoot) {
   return links;
 }
 
+// Sites that turn away scripts but open fine for people. Only a 403 on one of
+// these hosts is re-tried in a real browser; anything else is judged as usual.
+export const refusesScripts = new Set(['www.discogs.com']);
+
 const retryable = (status) => status === 429 || status >= 500;
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -87,9 +92,52 @@ export async function checkLink(
   return result;
 }
 
+// Opens the link in the installed Chrome, as a visitor would. Returns the
+// status of the page itself, or 0 when it could not be opened.
+export function chromeOpener({ timeoutMs = 30000 } = {}) {
+  let browser;
+  const open = async (url) => {
+    browser ??= launchChrome();
+    const page = await (await (await browser).newContext()).newPage();
+    try {
+      const response = await page.goto(url, {
+        timeout: timeoutMs,
+        waitUntil: 'domcontentloaded',
+      });
+      return response?.status() ?? 0;
+    } catch {
+      return 0;
+    } finally {
+      await page.context().close();
+    }
+  };
+  open.close = async () => (await browser)?.close();
+  return open;
+}
+
+// A 403 from a host that refuses scripts is settled by opening the page in
+// a browser. Only a 403 from the browser too means it was refused as well:
+// then the link is neither proven nor proven dead, so it is reported apart.
+// Any other browser answer, or none (0), is a real failure with that status.
+async function judge(result, openInBrowser) {
+  if (
+    result.ok ||
+    result.status !== 403 ||
+    !refusesScripts.has(new URL(result.url).hostname)
+  ) {
+    return result;
+  }
+  const status = openInBrowser ? await openInBrowser(result.url) : 403;
+  if (status >= 200 && status < 300) {
+    return { ...result, ok: true, status, viaBrowser: true };
+  }
+  if (status === 403) return { ...result, ok: true, unverified: true };
+  return { ...result, browserStatus: status, status };
+}
+
 export async function checkExternalLinks(
   outputRoot,
-  { concurrency = 4, ...options } = {},
+  { concurrency = 4, openInBrowser, ...options } = {},
 ) {
   const links = await collectExternalLinks(outputRoot);
   const queue = [...links.keys()];
@@ -99,7 +147,7 @@ export async function checkExternalLinks(
       while (queue.length > 0) {
         const url = queue.shift();
         results.push({
-          ...(await checkLink(url, options)),
+          ...(await judge(await checkLink(url, options), openInBrowser)),
           pages: [...links.get(url)],
         });
       }
@@ -109,17 +157,20 @@ export async function checkExternalLinks(
   return {
     checked: results.length,
     failures: results.filter((result) => !result.ok),
+    unverified: results.filter((result) => result.unverified),
   };
 }
 
-export function describeFailure({ error, pages, status, url }) {
-  return `${url} -> ${status ?? error} (linked from ${pages.join(', ')})`;
+export function describeFailure({ browserStatus, error, pages, status, url }) {
+  return `${url} -> ${status ?? error}${browserStatus === undefined ? '' : ` in Chrome (${browserStatus || 'no answer'})`} (linked from ${pages.join(', ')})`;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { checked, failures } = await checkExternalLinks(
+  const openInBrowser = chromeOpener();
+  const { checked, failures, unverified } = await checkExternalLinks(
     path.join(repositoryRoot, 'dist'),
-  );
+    { openInBrowser },
+  ).finally(() => openInBrowser.close());
   if (checked === 0) {
     console.error('No external links found: run `just build` first.');
     process.exit(1);
@@ -132,5 +183,14 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     );
     process.exit(1);
   }
-  console.log(`All ${checked} external links answered with 2xx.`);
+  if (unverified.length > 0) {
+    console.warn(
+      `${unverified.length} link(s) refuse scripts and a browser could not open them either, so they are not proven:\n- ${unverified
+        .map(describeFailure)
+        .join('\n- ')}`,
+    );
+  }
+  console.log(
+    `${checked - unverified.length} of ${checked} external links answered with 2xx.`,
+  );
 }
