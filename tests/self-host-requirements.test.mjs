@@ -86,6 +86,27 @@ test('self-host page states the memory and disk the deploy checks enforce', asyn
   }
 });
 
+test('self-host page prints the deploy command and the unproven-path warning', async () => {
+  const source = await readFile(
+    path.join(repositoryRoot, 'src/pages/self-host/index.astro'),
+    'utf8',
+  );
+  const text = textOf(source);
+  for (const line of [
+    'git clone https://github.com/groovemap-music/deployment.git',
+    'cd deployment',
+    'bash scripts/deploy.sh',
+  ]) {
+    assert.ok(text.includes(line), `the page prints "${line}"`);
+  }
+  assert.match(text, /not been run end to end on a clean host/u);
+  const sizing = itemMatching(await requirementItems(), /memory and disk/iu);
+  assert.match(sizing, /32 GB of memory is recommended/u);
+  assert.match(sizing, /neither size is proven/u);
+  assert.doesNotMatch(sizing, /tested on/u);
+  assert.match(text, /about 22 hours/u);
+});
+
 test('self-host page lists every architecture the images are built for', async () => {
   const items = await requirementItems();
   const machine = itemMatching(items, /machine/iu);
@@ -132,6 +153,12 @@ test(
       guide.diskMinimumGb,
       guide.diskWithMusicBrainzGb,
     ]);
+
+    assert.match(
+      homelab,
+      /memory minimums \(16 GB, 32 GB recommended\) were \*\*not\*\* measured/u,
+      'the guide still says the minimums were not measured; update the self-host page if someone has measured them',
+    );
 
     const architecture = homelab.match(
       /### Architecture support\n+([\s\S]*?)(?:\n#|$)/u,
