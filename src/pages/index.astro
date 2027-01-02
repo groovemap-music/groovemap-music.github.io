@@ -1,24 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { status } from '../content/status.mjs';
-
-const pillars = [
-  {
-    number: '01',
-    title: 'Follow the relationships',
-    copy: 'Move beyond isolated catalog entries into the people, labels, releases, and scenes that connect them.',
-  },
-  {
-    number: '02',
-    title: 'Ask better questions',
-    copy: 'Explore a music knowledge graph built for discovery, research, recommendations, and natural-language questions.',
-  },
-  {
-    number: '03',
-    title: 'Trace the evidence',
-    copy: 'Keep source identities and catalog context visible as Discogs and MusicBrainz data become navigable connections.',
-  },
-];
 ---
 
 <BaseLayout
@@ -32,20 +14,17 @@ const pillars = [
         <p class="eyebrow">A music knowledge graph</p>
         <h1 id="hero-heading">Find the stories between the releases.</h1>
         <p class="lede">
-          GrooveMap connects artists, labels, releases, credits, and influences
-          across music catalogs—so you can explore what sits between a familiar
-          name and your next discovery. Vinyl, CD, tape, digital, and every
-          other format the catalogs carry all fit the same map.
+          GrooveMap is a map of music you can look around in. Pick an artist and
+          see their records, who played on them, and which labels put them out.
+          It is built from the Discogs and MusicBrainz catalogs, and it covers
+          vinyl, CD, tape, and digital releases alike.
         </p>
         <div class="actions">
-          <a class="button primary" href="#how-it-works">
-            See how it works
+          <a class="button primary" href="/self-host/">
+            Run it in your homelab
           </a>
           <a class="button secondary" href="https://github.com/groovemap-music">
             Browse the code on GitHub
-          </a>
-          <a class="button secondary" href="/self-host/">
-            Run it in your homelab
           </a>
         </div>
         <p class="status-line" data-status>
@@ -98,44 +77,59 @@ const pillars = [
 
   <section
     id="how-it-works"
-    class="section shell"
-    aria-labelledby="connections-heading"
+    class="section shell product"
+    aria-labelledby="product-heading"
   >
     <div class="section-heading">
-      <p class="eyebrow">A richer way through music</p>
-      <h2 id="connections-heading">
-        Catalog facts become paths worth following.
-      </h2>
+      <p class="eyebrow">What it looks like</p>
+      <h2 id="product-heading">Look up a band, then follow the credits.</h2>
+      <p class="product-lead">
+        Search for an artist and GrooveMap lays out their releases, their
+        credits, and the people and labels around them. Your collection and
+        wantlist are copied in from your Discogs account, so your own shelf
+        shows up on the map.
+      </p>
     </div>
-    <div class="card-grid">
-      {pillars.map((pillar) => (
-        <article class="feature-card">
-          <p class="card-number" aria-hidden="true">
-            {pillar.number}
-          </p>
-          <h3>{pillar.title}</h3>
-          <p>{pillar.copy}</p>
-        </article>
-      ))}
-    </div>
+    <figure class="product-shot">
+      <a href="/images/explorer-discography.png">
+        <img
+          src="/images/explorer-discography.png"
+          alt="Open the full-size screenshot of the GrooveMap explorer, which shows a band's credits, albums and pressings on three layers, with a panel of counts beside it."
+          width="1440"
+          height="900"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <figcaption>
+        The explorer, shown with made-up example data. Select the picture to see
+        it full size. The{' '}
+        <a href="https://github.com/groovemap-music/graph-explorer">
+          explorer's code
+        </a>{' '}
+        is public.
+      </figcaption>
+    </figure>
+    <p class="product-fact">
+      <strong>About 34 million</strong> Discogs records alone go into the map
+      when you run it yourself.
+    </p>
   </section>
 
   <section class="section shell split" aria-labelledby="built-heading">
     <div>
       <p class="eyebrow">Built in the open</p>
-      <h2 id="built-heading">One map, clear boundaries.</h2>
+      <h2 id="built-heading">Open code, in small pieces.</h2>
     </div>
     <div class="prose">
       <p>
-        GrooveMap is a collection of focused services: ingestion, catalog APIs,
-        graph and analytical pipelines, exploration tools, and operator systems.
-        Each boundary can evolve and deploy on its own while sharing explicit
-        data contracts.
+        GrooveMap is a set of small programs: some load the catalogs, some
+        answer questions about them, and one is the explorer you see above. You
+        can run all of them on your own machine.
       </p>
       <p>
-        GrooveMap's public repositories document their scope, contracts,
-        validation, and licensing so each part of the system can be understood
-        and improved independently.
+        Each one is a public repository that says what it does, how to check it,
+        and what licence it is under.
       </p>
       <a class="text-link" href="/about/">
         Read about the project <span aria-hidden="true">→</span>
@@ -147,8 +141,8 @@ const pillars = [
     <p class="eyebrow">The public work</p>
     <h2 id="cta-heading">Read the code or run it yourself.</h2>
     <p>
-      Browse the explorer, data pipelines, shared contracts, design system, and
-      operating tools in the GrooveMap organization.
+      Browse the explorer, the programs that load the catalogs, and the tools
+      for running it all in the GrooveMap organization.
     </p>
     <div class="actions">
       <a class="button primary" href="https://github.com/groovemap-music">

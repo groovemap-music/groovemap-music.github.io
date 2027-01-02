@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { status } from '../../content/status.mjs';
 ---
 
 <BaseLayout
@@ -16,27 +15,25 @@ import { status } from '../../content/status.mjs';
         Catalogs tell us what exists. GrooveMap shows how those releases,
         people, labels, and creative histories connect.
       </p>
-      <p class="status-line" data-status>
-        <strong>Today:</strong> {status.works} {status.notYet}
-      </p>
     </header>
 
     <div class="article-grid">
       <section aria-labelledby="mission-heading">
         <h2 id="mission-heading">The mission</h2>
         <p>
-          GrooveMap combines structured music data from Discogs and MusicBrainz
-          into graph and analytical models. The goal is a transparent foundation
-          for exploration, recommendations, catalog research, and questions that
-          are difficult to answer one release at a time.
+          GrooveMap joins the Discogs and MusicBrainz catalogs into one map. The
+          goal is to make questions easy that are slow to answer one record at a
+          time, such as who played on an album, which labels an artist moved
+          between, or what else a producer worked on.
         </p>
       </section>
       <section aria-labelledby="method-heading">
         <h2 id="method-heading">The method</h2>
         <p>
-          Dedicated ingestion and enrichment services preserve source context
-          while building explicit contracts between catalog data, graph
-          relationships, analytical tables, APIs, and public experiences.
+          Separate programs load the Discogs data and the MusicBrainz data.
+          Others link the records together, answer questions about them, and
+          draw the explorer. The explorer marks releases that only MusicBrainz
+          knows about.
         </p>
       </section>
       <section aria-labelledby="principles-heading">
@@ -47,16 +44,15 @@ import { status } from '../../content/status.mjs';
             visible.
           </li>
           <li>
-            <strong>Composable:</strong> publish clear interfaces instead of
-            hidden monorepo coupling.
+            <strong>Composable:</strong> every part is its own small program, so
+            you can read or swap one without the rest.
           </li>
           <li>
-            <strong>Respectful:</strong> treat access, licensing, and privacy as
-            real architecture boundaries.
+            <strong>Respectful:</strong> follow each catalog's licence and treat
+            privacy as a hard limit.
           </li>
           <li>
-            <strong>Useful:</strong> turn catalog structure into routes for
-            genuine discovery.
+            <strong>Useful:</strong> turn the catalogs into paths to new music.
           </li>
         </ul>
       </section>
@@ -67,11 +63,10 @@ import { status } from '../../content/status.mjs';
         <p class="eyebrow">Project structure</p>
         <h2 id="repositories-heading">The public repositories</h2>
         <p>
-          GrooveMap separates ingestion, persistence, graph enrichment,
-          analytics, APIs, exploration, design, deployment, and operator tooling
-          into focused repositories with explicit ownership boundaries. All of
-          them are public except two that hold private infrastructure settings
-          and old planning notes.
+          GrooveMap is split into small repositories: loading, linking,
+          questions, the explorer, design, and running it at home. All of them
+          are public except two that hold private server settings and old
+          planning notes.
         </p>
       </div>
       <section aria-labelledby="repositories-explore-heading">
