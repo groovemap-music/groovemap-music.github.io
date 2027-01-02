@@ -183,8 +183,8 @@ test('the headline model reproduces the lines Chrome measured', () => {
     );
   }
   for (const [width, fontSize, copyWidth] of [
-    [1440, 72, 599],
-    [844, 49.76, 437],
+    [1440, 52, 599],
+    [844, 41.32, 437],
     [390, 36, 366],
   ]) {
     assert.ok(

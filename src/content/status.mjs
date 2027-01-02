@@ -1,5 +1,5 @@
-// The one statement of what GrooveMap can do today. Home, About and Self-host
-// all render this text, so they cannot drift apart.
+// The one statement of what GrooveMap can do today. The home page prints it once,
+// where a visitor decides what to do; About and Self-host do not repeat it.
 //
 // Every claim is backed by the sibling repositories (read at deployment commit
 // d1804d3):

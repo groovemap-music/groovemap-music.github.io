@@ -52,3 +52,11 @@ through Astro). `just render-previews` uses it to derive `og-image.png` and
 resulting PNG pixels; the sharp and libvips binaries, libraries, and native modules are still
 not distributed, so the build-only boundary above is unchanged and `just license-check`
 continues to enforce it.
+
+## The explorer screenshot
+
+`public/images/explorer-discography.png` is a screenshot of the GrooveMap explorer
+(`groovemap-music/graph-explorer`, AGPL-3.0-only), copied unmodified from that repository's
+`docs/screenshots/discography-strata.png`. It shows the demo's made-up catalog, not real
+Discogs or MusicBrainz records. The image is published here under the explorer's licence
+terms; the site's own code stays MIT.

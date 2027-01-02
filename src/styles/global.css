@@ -368,8 +368,8 @@ h3 {
 
 .hero {
   display: grid;
-  min-height: min(790px, calc(100svh - 5.4rem));
-  padding-block: clamp(3rem, 6vw, 6rem);
+  min-height: min(640px, calc(100svh - 5.4rem));
+  padding-block: clamp(2rem, 4vw, 4rem);
   align-items: center;
   grid-template-columns: minmax(0, 1.16fr) minmax(19rem, 0.84fr);
   gap: clamp(2rem, 6vw, 6rem);
@@ -383,8 +383,8 @@ h3 {
 /* The home headline runs two or three lines at every width, so the line that says what
    GrooveMap is, the explanation and the buttons reach the first screen. */
 .hero h1 {
-  max-width: 18ch;
-  font-size: clamp(2.25rem, 1rem + 4vw, 4.5rem);
+  max-width: 24ch;
+  font-size: clamp(2.25rem, 1rem + 3vw, 3.25rem);
 }
 
 .eyebrow {
@@ -593,37 +593,35 @@ h3 {
   margin-bottom: 3.5rem;
 }
 
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.feature-card {
-  min-height: 20rem;
-  padding: clamp(1.5rem, 3vw, 2.25rem);
-  border: 1px solid var(--border);
-  background:
-    linear-gradient(145deg, var(--wash-accent-soft), transparent 42%),
-    var(--panel);
-}
-
-.feature-card:nth-child(2) {
-  background:
-    linear-gradient(145deg, var(--wash-alt-soft), transparent 46%), var(--panel);
-}
-
-.feature-card p:last-child {
+.product-lead {
+  max-width: 60ch;
+  margin-top: 1rem;
   color: var(--muted);
+  font-size: 1.08rem;
 }
 
-.card-number {
-  margin-bottom: 6rem;
-  color: var(--accent);
-  font-family: var(--font-display);
-  font-size: 0.9rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+.product-shot {
+  margin: 0;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.product-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.product-shot figcaption {
+  padding: 0.85rem 1.1rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.product-fact {
+  margin-top: 1.5rem;
+  color: var(--text-high);
+  font-size: 1.15rem;
 }
 
 .split {
@@ -918,16 +916,11 @@ h3 {
     justify-content: center;
   }
 
-  .card-grid,
   .split,
   .article-grid,
   .repositories,
   .not-found {
     grid-template-columns: 1fr;
-  }
-
-  .feature-card {
-    min-height: 17rem;
   }
 
   .article-grid section:last-child {

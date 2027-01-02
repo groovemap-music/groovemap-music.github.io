@@ -34,18 +34,43 @@ async function sourceFiles(directory) {
   return files;
 }
 
-test('Home, About and Self-host each render the shared status', async () => {
-  for (const page of pages) {
-    const source = await readSource(page);
-    assert.match(source, /content\/status\.mjs/u, `${page} imports the status`);
-    assert.match(source, /\{status\.works\}/u, `${page} renders what works`);
-    assert.match(
-      source,
-      /\{status\.notYet\}/u,
-      `${page} renders what does not`,
-    );
-    assert.match(source, /data-status/u, `${page} marks the status line`);
+test('only the home page prints the status, and it prints all of it', async () => {
+  const [home, ...others] = pages;
+  const source = await readSource(home);
+  assert.match(source, /content\/status\.mjs/u, 'home imports the status');
+  assert.match(source, /\{status\.works\}/u, 'home renders what works');
+  assert.match(source, /\{status\.notYet\}/u, 'home renders what does not');
+  assert.match(source, /data-status/u, 'home marks the status line');
+  for (const page of others) {
+    const text = await readSource(page);
+    assert.doesNotMatch(text, /status\.mjs|data-status/u, `${page} repeats it`);
   }
+});
+
+test('the home page leads with what a visitor can do today', async () => {
+  const source = await readSource(pages[0]);
+  const buttons = [
+    ...source.matchAll(/<a class="button[^"]*" href="([^"]+)"/gu),
+  ];
+  const actions = source.slice(source.indexOf('<div class="actions">'));
+  const firstRow = [
+    ...actions.slice(0, actions.indexOf('</div>')).matchAll(/href="([^"]+)"/gu),
+  ];
+  assert.deepEqual(
+    firstRow.map((match) => match[1]),
+    ['/self-host/', 'https://github.com/groovemap-music'],
+    'two buttons, homelab first',
+  );
+  assert.ok(buttons.length >= 2);
+});
+
+test('the home page shows the product with a real screenshot', async () => {
+  const source = await readSource(pages[0]);
+  const shot = /<img\s+src="(\/images\/[^"]+)"\s+alt="([^"]{20,})"/u.exec(
+    source,
+  );
+  assert.ok(shot, 'a described screenshot sits on the home page');
+  await readFile(path.join(repositoryRoot, 'public', shot[1]));
 });
 
 test('no page repeats the status wording instead of using the constant', async () => {
