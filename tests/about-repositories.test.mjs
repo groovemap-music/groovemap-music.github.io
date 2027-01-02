@@ -82,7 +82,8 @@ test('no page links a repository outside the public catalog', async () => {
       path.join(repositoryRoot, 'src', 'pages', page),
       'utf8',
     );
-    for (const [, name] of source.matchAll(linked)) {
+    for (const [, match] of source.matchAll(linked)) {
+      const name = match.replace(/\.git$/u, '');
       assert.ok(
         publicRepositories.includes(name),
         `${page} links ${name}, which is not a public repository`,

@@ -22,7 +22,7 @@ const repository = 'https://github.com/groovemap-music/deployment';
       </p>
     </header>
 
-    <div class="article-grid">
+    <div class="article-grid article-grid-stacked">
       <section aria-labelledby="involves-heading">
         <h2 id="involves-heading">What it involves</h2>
         <ul class="requirements">
@@ -36,24 +36,42 @@ const repository = 'https://github.com/groovemap-music/deployment';
             so either runs the whole stack natively.
           </li>
           <li>
-            <strong>Memory and disk.</strong> At least 16 GB of memory for
-            Docker and 310 GB of free disk; the deploy command refuses to start
-            below either. Plan on 450 GB of disk with MusicBrainz, and 32 GB of
-            memory is recommended. The guide has the current numbers.
+            <strong>Memory and disk.</strong> 32 GB of memory is recommended.
+            The deploy command refuses to start below 16 GB of memory or below
+            310 GB of free disk. The data has only been loaded in full on a much
+            larger machine, about 125 GB of memory, so neither size is proven.
+            Plan on 450 GB of disk with MusicBrainz. The guide has the current
+            numbers.
           </li>
           <li>
-            <strong>Patience on the first load.</strong> Importing the datasets
-            takes hours, up to about two days. It can be interrupted and
-            resumed.
+            <strong>Patience on the first load.</strong> On the host it was
+            measured on, the Discogs import took about 22 hours and MusicBrainz
+            about 10 more. It can be interrupted and resumed.
           </li>
         </ul>
       </section>
       <section aria-labelledby="paths-heading">
         <h2 id="paths-heading">Two ways to start</h2>
         <p>
-          <strong>One command.</strong> The deployment repository checks your
-          host, sets up configuration and secrets, starts the stack, and prints
-          your URLs when the import is done.
+          <strong>One command.</strong> You need Docker with Compose v2, git and
+          python3 3.10 or newer. Run these three lines:
+        </p>
+        <pre
+          class="command"
+          tabindex="0"
+          aria-label="Deploy commands"
+        ><code>git clone https://github.com/groovemap-music/deployment.git
+cd deployment
+bash scripts/deploy.sh</code></pre>
+        <p>
+          The script checks your host, sets up configuration and secrets, starts
+          the stack, and prints your URLs when the import is done. It is safe to
+          interrupt and run again.
+        </p>
+        <p class="caution">
+          <strong>Not yet proven.</strong> This one-command path has not been
+          run end to end on a clean host. The full load was measured in stages
+          on a larger machine.
         </p>
         <p>
           <strong>Let an AI agent do it.</strong> In Claude Code, the{' '}

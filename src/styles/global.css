@@ -700,6 +700,32 @@ h3 {
   background: var(--bg-deep);
 }
 
+.article-grid-stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.article-grid-stacked .requirements {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 68ch;
+}
+
+.command {
+  margin: 1.25rem 0;
+  padding: 1.25rem 1.5rem;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  background: var(--bg-void);
+}
+
+.command code {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.caution strong {
+  color: var(--text-high);
+}
+
 .article-grid section:last-child {
   grid-column: 1 / -1;
 }
@@ -921,10 +947,14 @@ h3 {
   }
 
   .split,
-  .article-grid,
   .repositories,
   .not-found {
     grid-template-columns: 1fr;
+  }
+
+  /* minmax(0, ...) lets a wide command scroll inside its box, not widen the page. */
+  .article-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .article-grid section:last-child {
