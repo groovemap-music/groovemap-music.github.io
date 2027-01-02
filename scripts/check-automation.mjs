@@ -99,6 +99,23 @@ for (const action of links.matchAll(/uses:\s+([^\s]+)/gu)) {
 assert.match(links, /^\s+npm ci$/mu);
 assert.match(links, /run: npm run build$/mu);
 assert.match(links, /run: npm run links:check$/mu);
+assert.match(links, /repository: groovemap-music\/deployment$/mu);
+assert.match(
+  links,
+  /GROOVEMAP_DEPLOYMENT_REPO: \$\{\{ github\.workspace \}\}\/deployment\n\s+run: npm test$/mu,
+  'Links must run the tests against the deployment checkout',
+);
+assert.match(
+  links,
+  /- name: '[^']*Compare[^']*'\n\s+if: \$\{\{ !cancelled\(\) \}\}\n/u,
+  'the comparison must run even when the link check fails',
+);
+assert.match(links, /^\s+path: deployment$/mu);
+assert.match(
+  await readFile(path.join(root, '.gitignore'), 'utf8'),
+  /^\/deployment\/$/mu,
+  'the deployment checkout path must be git-ignored, or the text scan trips on it',
+);
 
 assert.match(dependabot, /package-ecosystem: github-actions/u);
 assert.match(dependabot, /package-ecosystem: npm/u);

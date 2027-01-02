@@ -2,6 +2,8 @@
 coverage/
 dist/
 node_modules/
+# The Links workflow checks out groovemap-music/deployment here.
+/deployment/
 .DS_Store
 .env
 .env.*

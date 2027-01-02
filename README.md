@@ -74,13 +74,18 @@ missing browser fails the check; it never skips.
 External links are checked by `just link-check` after a build. It contacts every linked
 site, so it is not part of `just check`; the [Links workflow](.github/workflows/links.yml)
 runs it every Monday and on demand, and fails on any link that does not answer 2xx.
+Discogs turns scripts away with a 403 while people can open it, so a 403 from a host in
+`refusesScripts` is settled by opening the page in Chrome. If Chrome is refused too, the
+link is listed apart as not proven, not as broken.
 
 The self-host page's sizing and architecture requirements are pinned by
 `tests/self-host-requirements.test.mjs` to the figures in the deployment repository's
 homelab guide, which `just deploy` enforces. To check those figures against the guide
 itself, set `GROOVEMAP_DEPLOYMENT_REPO` to a checkout of
 [`groovemap-music/deployment`](https://github.com/groovemap-music/deployment) and run
-`just test`; without it that comparison is skipped and the gate stays offline.
+`just test`; without it that comparison is skipped and the gate stays offline. The weekly
+Links workflow does this itself: it checks out the deployment repository and runs
+`npm test` against it.
 
 The generated site is written to ignored `dist/`. Local preview is a static-file check;
 it does not emulate GitHub Pages configuration or DNS.
