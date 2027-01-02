@@ -85,21 +85,25 @@ import { status } from '../content/status.mjs';
       <h2 id="product-heading">Look up a band, then follow the credits.</h2>
       <p class="product-lead">
         Search for an artist and GrooveMap lays out their releases, their
-        credits, and the people and labels around them. Mark what you own or
-        want, and your own shelf shows up on the map.
+        credits, and the people and labels around them. Your collection and
+        wantlist are copied in from your Discogs account, so your own shelf
+        shows up on the map.
       </p>
     </div>
     <figure class="product-shot">
-      <img
-        src="/images/explorer-discography.png"
-        alt="The GrooveMap explorer showing a band's credits, albums and pressings on three layers, with a panel of counts beside it."
-        width="1440"
-        height="900"
-        loading="lazy"
-        decoding="async"
-      />
+      <a href="/images/explorer-discography.png">
+        <img
+          src="/images/explorer-discography.png"
+          alt="Open the full-size screenshot of the GrooveMap explorer, which shows a band's credits, albums and pressings on three layers, with a panel of counts beside it."
+          width="1440"
+          height="900"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
       <figcaption>
-        The explorer, shown with made-up example data. The{' '}
+        The explorer, shown with made-up example data. Select the picture to see
+        it full size. The{' '}
         <a href="https://github.com/groovemap-music/graph-explorer">
           explorer's code
         </a>{' '}
@@ -119,8 +123,8 @@ import { status } from '../content/status.mjs';
     </div>
     <div class="prose">
       <p>
-        GrooveMap is a set of small programs: one loads the catalogs, one
-        answers questions about them, and one is the explorer you see above. You
+        GrooveMap is a set of small programs: some load the catalogs, some
+        answer questions about them, and one is the explorer you see above. You
         can run all of them on your own machine.
       </p>
       <p>

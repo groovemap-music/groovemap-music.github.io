@@ -384,7 +384,7 @@ h3 {
    GrooveMap is, the explanation and the buttons reach the first screen. */
 .hero h1 {
   max-width: 24ch;
-  font-size: clamp(2.25rem, 1rem + 3vw, 3.25rem);
+  font-size: clamp(1.9rem, 0.6rem + 3vw, 3.25rem);
 }
 
 .eyebrow {
@@ -604,6 +604,10 @@ h3 {
   margin: 0;
   border: 1px solid var(--border);
   background: var(--panel);
+}
+
+.product-shot a {
+  display: block;
 }
 
 .product-shot img {

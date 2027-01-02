@@ -16,6 +16,11 @@ const screens = [
   { width: 1440, height: 900 },
   { width: 1920, height: 1080 },
 ];
+// Landscape and portrait phones: the headline wraps cleanly, with no word alone.
+const phones = [
+  { width: 844, height: 390, lines: 2 },
+  { width: 390, height: 844, lines: null },
+];
 
 let browser;
 let server;
@@ -68,6 +73,48 @@ for (const { width, height } of screens) {
       assert.equal(new Set(m.buttonTops).size, 1, 'the buttons share a row');
       assert.ok(m.buttonBottom <= height, 'both buttons are above the fold');
       assert.ok(m.statusBottom <= height, 'the Today note is above the fold');
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+// The words on each line of the headline, read from the rendered text.
+function headlineLines() {
+  const heading = document.querySelector('.hero h1');
+  const range = document.createRange();
+  const lines = [];
+  for (const node of heading.childNodes) {
+    if (node.nodeType !== Node.TEXT_NODE) continue;
+    const text = node.textContent;
+    for (let i = 0; i < text.length; i += 1) {
+      if (/\s/u.test(text[i])) {
+        if (lines.length) lines[lines.length - 1].text += ' ';
+        continue;
+      }
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      const top = Math.round(range.getBoundingClientRect().top);
+      const last = lines[lines.length - 1];
+      if (last && Math.abs(last.top - top) < 4) last.text += text[i];
+      else lines.push({ top, text: text[i] });
+    }
+  }
+  return lines.map((line) => line.text.trim());
+}
+
+for (const { width, height, lines } of phones) {
+  test(`home headline wraps cleanly at ${width}x${height}`, async () => {
+    const context = await browser.newContext({ viewport: { width, height } });
+    const page = await context.newPage();
+    try {
+      await page.goto(`${server.origin}/`);
+      const rendered = await page.evaluate(headlineLines);
+      if (lines) assert.equal(rendered.length, lines, rendered.join(' / '));
+      assert.ok(
+        rendered.every((line) => line.includes(' ')),
+        `no word sits alone: ${rendered.join(' / ')}`,
+      );
     } finally {
       await context.close();
     }
